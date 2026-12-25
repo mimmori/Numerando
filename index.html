@@ -43,9 +43,9 @@ body{
   padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
 }
 h1,h2,h3{font-family:"Baloo 2","Atkinson Hyperlegible",sans-serif;line-height:1.15;margin:0}
-button,input,select{font:inherit;color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
-button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
 .wrap{max-width:1080px;margin:0 auto;padding:18px 18px 56px}
 .topbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px}
 .brand{display:flex;align-items:center;gap:10px;font-family:"Baloo 2",sans-serif;font-weight:800;font-size:1.45rem;margin-right:auto}
@@ -163,9 +163,10 @@ input[type=text],input[type=password],input[type=number],select{width:100%;min-h
 .lvl-ctrl{display:inline-flex;align-items:center;gap:10px}
 .lvl-ctrl button{width:48px;height:48px;border-radius:50%;border:2px solid var(--line);background:var(--card2);font-size:1.4rem;font-weight:800}
 .modal-bg{position:fixed;inset:0;background:rgba(30,18,60,.55);display:grid;place-items:center;padding:20px;z-index:50}
-.modal{background:var(--card);border-radius:var(--radius);padding:28px;max-width:480px;width:100%;box-shadow:var(--shadow)}
+.modal{background:var(--card);border-radius:var(--radius);padding:28px;max-width:480px;width:100%;box-shadow:var(--shadow);max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px);overflow:auto}
+textarea.backup-text{width:100%;padding:12px 14px;border-radius:16px;border:2px solid var(--line);background:var(--card2);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.82rem;line-height:1.45;resize:vertical}
 .modal .row{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));background:var(--ink);color:var(--bg);padding:14px 26px;border-radius:999px;font-weight:700;z-index:60;box-shadow:var(--shadow);max-width:92vw;text-align:center}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));background:var(--ink);color:var(--bg);padding:14px 26px;border-radius:28px;font-weight:700;z-index:60;box-shadow:var(--shadow);width:max-content;max-width:min(92vw,560px);text-align:center}
 .confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:40}
 .confetti i{position:absolute;top:-40px;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
@@ -203,7 +204,9 @@ input[type=text],input[type=password],input[type=number],select{width:100%;min-h
    modificare "gameName" qui sotto (oppure dall'Area genitore).
    Sito statico: nessun backend, nessuna chiave. Adatto a
    GitHub Pages. I progressi sono salvati nel browser
-   (localStorage) con backup JSON esportabile/importabile.
+   (localStorage) con backup JSON esportabile (condivisione
+   del file, download o copia del testo) e importabile
+   (da file o da testo incollato).
    La struttura dati è versionata per un futuro salvataggio cloud.
    ============================================================ */
 var CONFIG = {
@@ -420,7 +423,7 @@ function toast(msg) {
   var t = document.createElement("div");
   t.className = "toast"; t.textContent = msg; t.setAttribute("role", "status");
   document.body.appendChild(t);
-  setTimeout(function () { t.remove(); }, 3400);
+  setTimeout(function () { t.remove(); }, Math.min(8000, Math.max(3400, msg.length * 55)));
 }
 function pinHash(pin) { // protezione leggera sul dispositivo, non sicurezza vera
   var h = 5381;
@@ -1540,7 +1543,7 @@ function renderParent() {
     '<section class="card"><div class="row-flex" style="justify-content:space-between">' +
     "<h1>Area genitore</h1>" +
     '<button class="btn btn-soft" data-act="back">← Torna al gioco</button></div>' +
-    '<p class="muted">Progressi salvati in questo browser. Esporta un backup JSON per conservarli o spostarli su un altro dispositivo; la struttura è già predisposta per un futuro salvataggio cloud gratuito.</p>' +
+    '<p class="muted">Progressi salvati su questo dispositivo, in questa versione del gioco: la versione nell\'app Muse e quella nel browser non condividono i dati. Per spostarli su un altro dispositivo, esporta un backup da qui e importalo di là.</p>' +
     (DB.profiles.length
       ? '<p class="muted" style="margin-bottom:0">Livelli da 1 a 5 per area: si adattano da soli, ma puoi correggerli con + e −. ' +
         "Divisioni: si parte dalla ripartizione concreta senza resto (divisori 2–5); raggruppamento, ponte con le tabelline e divisori 6–9 arrivano salendo di livello, " +
@@ -1553,9 +1556,16 @@ function renderParent() {
     '<section class="card"><h2>Backup dei progressi</h2>' +
     '<p class="muted">Il backup contiene tutti i profili, i livelli e le stelle. Importandolo, i dati attuali vengono sostituiti.</p>' +
     '<div class="row-flex">' +
-    '<button class="btn btn-primary" data-act="export">⬇ Esporta backup</button>' +
+    '<button class="btn btn-primary" data-act="export">📤 Esporta backup</button>' +
     '<button class="btn btn-soft" data-act="import">⬆ Importa backup</button>' +
     '<input type="file" id="import-file" accept="application/json,.json" hidden>' +
+    "</div>" +
+    '<p class="muted" style="font-size:.95rem">«Esporta backup» sul telefono apre il menu di condivisione: scegli <strong>Salva su File</strong>, WhatsApp, email… e il file si chiamerà «' + esc(backupFilename()) + '». Da computer scarica invece il file nella cartella Download. Nell\'app Muse un download potrebbe non essere visibile: in quel caso usa «Condividi file» o «Copia testo», e sull\'altro dispositivo «Importa da testo».</p>' +
+    '<div class="row-flex">' +
+    '<button class="chipbtn" data-act="export-share">📤 Condividi file</button>' +
+    '<button class="chipbtn" data-act="export-download">⬇ Scarica file .json</button>' +
+    '<button class="chipbtn" data-act="export-copy">📋 Copia testo</button>' +
+    '<button class="chipbtn" data-act="import-text">📥 Importa da testo</button>' +
     "</div></section>" +
 
     '<section class="card"><h2>Impostazioni</h2>' +
@@ -1590,36 +1600,147 @@ function confirmModal(title, text, confirmLabel, onConfirm) {
   document.getElementById("modal-yes").onclick = function () { overlay.innerHTML = ""; onConfirm(); };
   document.getElementById("modal-no").focus();
 }
+/* ---- Backup: esportazione e importazione ----
+   Nell'app Muse (vista web su telefono) un normale download può
+   non comparire da nessuna parte, quindi l'esportazione ha tre vie:
+   condivisione del file (menu del telefono: Salva su File,
+   WhatsApp, email…), download del .json e copia del testo, che
+   sull'altro dispositivo si importa con «Importa da testo». */
+function backupPayload() {
+  return JSON.stringify({ exportedAt: new Date().toISOString(), data: DB }, null, 2);
+}
+function backupFilename() {
+  var slug = gameName().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  return (slug || "numerando") + "-backup.json";
+}
 function exportBackup() {
-  var payload = JSON.stringify({ exportedAt: new Date().toISOString(), data: DB }, null, 2);
-  var blob = new Blob([payload], { type: "application/json" });
+  /* Sul telefono/tablet il menu di condivisione è la via affidabile
+     (anche dentro l'app); da computer resta il download classico. */
+  var coarse = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+  if (coarse) shareBackup(); else downloadBackup();
+}
+function shareBackup() {
+  var file = null;
+  try { file = new File([backupPayload()], backupFilename(), { type: "application/json" }); } catch (e) { file = null; }
+  var canShare = false;
+  try { canShare = !!(file && navigator.share && navigator.canShare && navigator.canShare({ files: [file] })); } catch (e) { canShare = false; }
+  if (!canShare) {
+    exportTextModal("Qui non riesco ad aprire il menu di condivisione per il file, quindi non fingo un download che potrebbe sparire: copia il testo del backup qui sotto e incollalo sull'altro dispositivo in Area genitore → «Importa da testo», oppure conservalo in una nota o in un'email.");
+    return;
+  }
+  navigator.share({ files: [file], title: gameName() + " — backup progressi" }).then(function () {
+    toast("Fatto: se hai scelto «Salva su File», trovi «" + backupFilename() + "» nell'app File. Ora puoi importarlo sull'altro dispositivo.");
+  }).catch(function (err) {
+    if (err && err.name === "AbortError") {
+      toast("Condivisione annullata: nessun backup esportato.");
+    } else {
+      exportTextModal("Il menu di condivisione non si è aperto in questa app, quindi il file non è stato esportato. Nessun problema: copia il testo del backup qui sotto e incollalo sull'altro dispositivo in Area genitore → «Importa da testo», oppure conservalo in una nota o in un'email.");
+    }
+  });
+}
+function downloadBackup() {
+  var blob = new Blob([backupPayload()], { type: "application/json" });
   var a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
-  a.download = gameName().toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-backup.json";
+  a.download = backupFilename();
   document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
-  toast("Backup esportato.");
+  setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+  toast("Download avviato: cerca «" + backupFilename() + "» nella cartella Download. Se non compare, usa «Condividi file» o «Copia testo».");
+}
+function exportTextModal(note) {
+  overlay.innerHTML =
+    '<div class="modal-bg"><div class="modal" style="max-width:640px" role="dialog" aria-modal="true" aria-label="Testo del backup">' +
+    "<h2>Testo del backup</h2><p>" + esc(note) + "</p>" +
+    '<label class="flabel" for="export-text">Backup (testo JSON)</label>' +
+    '<textarea class="backup-text" id="export-text" readonly rows="8" aria-label="Testo del backup da copiare"></textarea>' +
+    '<p class="muted" style="font-size:.95rem">Se «Copia testo» non funziona, tieni premuto sul testo (o selezionalo tutto) e scegli Copia.</p>' +
+    '<div class="row"><button class="btn btn-primary" data-act="export-copy">📋 Copia testo</button>' +
+    '<button class="btn btn-soft" data-act="export-download">⬇ Scarica file</button>' +
+    '<button class="btn btn-soft" data-act="close-overlay">Chiudi</button></div></div></div>';
+  document.getElementById("export-text").value = backupPayload();
+}
+function copyBackup() {
+  var payload = backupPayload();
+  function done() {
+    if (document.getElementById("export-text")) overlay.innerHTML = "";
+    toast("Backup copiato: incollalo in una nota o in un'email, oppure sull'altro dispositivo in Area genitore → «Importa da testo».");
+  }
+  function manual() {
+    var ta = document.getElementById("export-text");
+    if (!ta) {
+      exportTextModal("Non sono riuscito a copiare da solo in questa app: copia il testo del backup qui sotto e incollalo sull'altro dispositivo in Area genitore → «Importa da testo», oppure conservalo in una nota o in un'email.");
+      ta = document.getElementById("export-text");
+    }
+    ta.focus(); ta.select();
+    try { ta.setSelectionRange(0, ta.value.length); } catch (e) {}
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+    if (ok) done();
+    else toast("Testo selezionato: tieni premuto e scegli Copia.");
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) {
+    navigator.clipboard.writeText(payload).then(done).catch(manual);
+  } else {
+    manual();
+  }
+}
+function parseBackupText(text) {
+  if (!text) return null;
+  var trimmed = String(text).trim();
+  var candidates = [trimmed];
+  var first = trimmed.indexOf("{"), last = trimmed.lastIndexOf("}");
+  if (first > 0 || (last !== -1 && last < trimmed.length - 1)) candidates.push(trimmed.slice(first, last + 1));
+  for (var i = 0; i < candidates.length; i++) {
+    try {
+      var parsed = JSON.parse(candidates[i]);
+      var data = parsed && parsed.data ? parsed.data : parsed;
+      if (data && data.version === 1 && Array.isArray(data.profiles)) return data;
+    } catch (e) { /* prova il candidato successivo */ }
+  }
+  return null;
+}
+function applyBackup(data) {
+  confirmModal("Importare il backup?",
+    "I profili e i progressi attuali su questo dispositivo verranno sostituiti da quelli del backup (" +
+    data.profiles.length + " profili).",
+    "Sì, importa", function () {
+      DB = data;
+      DB.settings = Object.assign(defaultData().settings, DB.settings || {});
+      normalizeProfiles(DB);
+      save(); toast("Backup importato.");
+      view = "parent"; render();
+    });
 }
 function importBackup(file) {
   var reader = new FileReader();
   reader.onload = function () {
-    try {
-      var parsed = JSON.parse(reader.result);
-      var data = parsed && parsed.data ? parsed.data : parsed;
-      if (!data || data.version !== 1 || !Array.isArray(data.profiles)) throw new Error("formato");
-      confirmModal("Importare il backup?",
-        "I profili e i progressi attuali su questo dispositivo verranno sostituiti da quelli del backup (" +
-        data.profiles.length + " profili).",
-        "Sì, importa", function () {
-          DB = data;
-          DB.settings = Object.assign(defaultData().settings, DB.settings || {});
-          normalizeProfiles(DB);
-          save(); toast("Backup importato.");
-          view = "parent"; render();
-        });
-    } catch (e) { toast("File non valido: non sembra un backup di " + gameName() + "."); }
+    var data = parseBackupText(reader.result);
+    if (!data) { toast("File non valido: non sembra un backup di " + gameName() + "."); return; }
+    applyBackup(data);
   };
+  reader.onerror = function () { toast("Non sono riuscito a leggere il file. Riprova, oppure usa «Importa da testo»."); };
   reader.readAsText(file);
+}
+function importTextModal() {
+  overlay.innerHTML =
+    '<div class="modal-bg"><div class="modal" style="max-width:640px" role="dialog" aria-modal="true" aria-label="Importa backup da testo">' +
+    "<h2>Importa da testo</h2>" +
+    "<p>Incolla qui il testo del backup copiato dall'altro dispositivo. I profili e i progressi attuali verranno sostituiti.</p>" +
+    '<label class="flabel" for="import-text">Testo del backup</label>' +
+    '<textarea class="backup-text" id="import-text" rows="8" aria-label="Testo del backup da importare" placeholder="Incolla qui il testo del backup…"></textarea>' +
+    '<div class="row"><button class="btn btn-primary" data-act="import-text-confirm">⬆ Importa</button>' +
+    '<button class="btn btn-soft" data-act="close-overlay">Annulla</button></div></div></div>';
+  document.getElementById("import-text").focus();
+}
+function importFromText() {
+  var ta = document.getElementById("import-text");
+  var data = parseBackupText(ta ? ta.value : "");
+  if (!data) {
+    toast("Testo non valido: non sembra un backup di " + gameName() + ". Controlla di averlo incollato tutto.");
+    if (ta) ta.focus();
+    return;
+  }
+  applyBackup(data);
 }
 
 /* ---------------- Eventi ---------------- */
@@ -1716,7 +1837,12 @@ document.addEventListener("click", function (ev) {
     DB.settings.gameName = gn; save(); render(); toast("Nome aggiornato: " + gn);
   }
   else if (act === "export") exportBackup();
+  else if (act === "export-share") shareBackup();
+  else if (act === "export-download") downloadBackup();
+  else if (act === "export-copy") copyBackup();
   else if (act === "import") document.getElementById("import-file").click();
+  else if (act === "import-text") importTextModal();
+  else if (act === "import-text-confirm") importFromText();
   else if (act === "lvl") {
     var prof = DB.profiles.filter(function (x) { return x.id === id; })[0];
     if (prof) {
