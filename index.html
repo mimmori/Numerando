@@ -1,0 +1,1786 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Numerando</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Baloo+2:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:#f3efff; --bg2:#ffeef6; --card:#ffffff; --card2:#faf7ff;
+  --ink:#2d2145; --muted:#665a85; --line:#e3d9f7;
+  --violet:#7c4dff; --violet-d:#5e35c9; --pink:#ef5da8; --coral:#ff7a59;
+  --teal:#0ea5a4; --sun:#ffb020; --good:#159947; --good-bg:#e5f7ec;
+  --warn-bg:#fff3d6; --bad:#d64560; --shadow:0 14px 34px rgba(80,50,160,.14);
+  /* Convenzione cubetti posizionali: centinaia verdi, decine rosse, unità blu */
+  --pv-hundreds:#0f7a37; --pv-tens:#c92a2a; --pv-units:#1864ab;
+  --radius:24px;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#17102b; --bg2:#241335; --card:#251a42; --card2:#2d2050;
+    --ink:#f6f1ff; --muted:#c9bde8; --line:#453266;
+    --violet:#a582ff; --violet-d:#8b64f2; --good-bg:#173d2a; --warn-bg:#46351a;
+    --pv-hundreds:#3ddc84; --pv-tens:#ff6b6b; --pv-units:#66aaff;
+    --shadow:0 14px 34px rgba(0,0,0,.4);
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; min-height:100vh; color:var(--ink);
+  font-family:"Atkinson Hyperlegible",system-ui,sans-serif;
+  font-size:19px; line-height:1.55; letter-spacing:.01em;
+  background:
+    radial-gradient(700px 420px at 12% -5%, rgba(239,93,168,.20), transparent 60%),
+    radial-gradient(760px 460px at 95% 0%, rgba(14,165,164,.18), transparent 60%),
+    linear-gradient(160deg,var(--bg),var(--bg2));
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+}
+h1,h2,h3{font-family:"Baloo 2","Atkinson Hyperlegible",sans-serif;line-height:1.15;margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
+.wrap{max-width:1080px;margin:0 auto;padding:18px 18px 56px}
+.topbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.brand{display:flex;align-items:center;gap:10px;font-family:"Baloo 2",sans-serif;font-weight:800;font-size:1.45rem;margin-right:auto}
+.brand .mark{width:44px;height:44px;display:grid;place-items:center;border-radius:14px;background:linear-gradient(135deg,var(--violet),var(--pink));color:#fff;font-size:1.4rem;box-shadow:var(--shadow)}
+.chipbtn{min-height:48px;padding:10px 18px;border-radius:999px;border:2px solid var(--line);background:var(--card);font-weight:700}
+.chipbtn:hover{border-color:var(--violet)}
+.card{background:var(--card);border:2px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:26px}
+.btn{min-height:56px;padding:14px 28px;border-radius:999px;border:none;font-weight:700;font-size:1.08rem;display:inline-flex;align-items:center;justify-content:center;gap:10px;text-decoration:none}
+.btn-primary{background:linear-gradient(135deg,var(--violet),var(--pink));color:#fff;box-shadow:0 10px 22px rgba(124,77,255,.35)}
+.btn-primary:hover{filter:brightness(1.07)}
+.btn-soft{background:var(--card2);border:2px solid var(--line);color:var(--ink)}
+.btn-soft:hover{border-color:var(--violet)}
+.btn-danger{background:var(--bad);color:#fff}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.bigbtn{width:100%;min-height:72px;font-size:1.3rem;font-family:"Baloo 2",sans-serif}
+.muted{color:var(--muted)}
+.center{text-align:center}
+.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:26px;align-items:center}
+.hero h1{font-size:clamp(2rem,5.4vw,3.3rem);margin-bottom:12px}
+.hero p{font-size:1.15rem;color:var(--muted);margin:0 0 22px;max-width:34em}
+.char-stage{position:relative;text-align:center;background:radial-gradient(circle at 50% 38%,rgba(255,176,32,.30),transparent 62%),var(--card2);border:2px dashed var(--line);border-radius:var(--radius);padding:18px 10px 8px;overflow:hidden}
+.char-stage .spark{position:absolute;color:var(--sun);animation:twinkle 2.6s ease-in-out infinite}
+@keyframes twinkle{0%,100%{opacity:.35;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
+.stage-name{font-family:"Baloo 2",sans-serif;font-weight:700;font-size:1.15rem;margin-top:2px}
+.stars-pill{display:inline-flex;gap:8px;align-items:center;background:var(--warn-bg);border:2px solid var(--sun);border-radius:999px;padding:6px 18px;font-weight:700;margin-top:10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:22px}
+.area-row{display:grid;grid-template-columns:150px 1fr 44px;gap:14px;align-items:center;margin:16px 0}
+.area-row .nm{font-weight:700}
+.bar{height:18px;border-radius:999px;background:var(--card2);border:2px solid var(--line);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:999px;transition:width .6s ease}
+.path{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:16px}
+.node{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;font-family:"Baloo 2",sans-serif;font-weight:800;font-size:1.2rem;background:var(--card2);border:3px solid var(--line);color:var(--muted);position:relative}
+.node.done{background:linear-gradient(135deg,var(--teal),#37c978);border-color:transparent;color:#fff}
+.node.next{border-color:var(--pink);color:var(--pink);background:var(--card);animation:pulse 1.8s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(239,93,168,.35)}50%{box-shadow:0 0 0 12px rgba(239,93,168,0)}}
+.node-sep{flex:0 0 18px;border-top:4px dotted var(--line)}
+.collection{display:flex;flex-wrap:wrap;gap:12px;margin-top:14px}
+.acc{display:flex;flex-direction:column;align-items:center;gap:4px;width:104px;padding:14px 6px;border-radius:18px;background:var(--card2);border:2px solid var(--line);text-align:center;font-size:.92rem;font-weight:700}
+.acc.locked{opacity:.45;filter:grayscale(.8)}
+.acc .ic{font-size:1.9rem;line-height:1}
+.profiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:18px;margin:22px 0}
+.profile-card{text-align:center;padding:22px 14px;border-radius:var(--radius);background:var(--card);border:3px solid var(--line);box-shadow:var(--shadow);min-height:56px}
+.profile-card:hover{border-color:var(--violet)}
+.profile-card .pn{font-family:"Baloo 2",sans-serif;font-size:1.35rem;font-weight:800;margin-top:6px}
+label.flabel{display:block;font-weight:700;margin:18px 0 8px}
+input[type=text],input[type=password],input[type=number],select{width:100%;min-height:56px;padding:12px 16px;border-radius:16px;border:2px solid var(--line);background:var(--card2);font-size:1.1rem}
+.swatches{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px}
+.swatch{width:64px;height:64px;border-radius:50%;border:4px solid transparent;position:relative}
+.swatch[aria-checked=true]{border-color:var(--ink);transform:scale(1.08)}
+.swatch span{position:absolute;left:50%;bottom:-28px;transform:translateX(-50%);white-space:nowrap;font-size:.85rem;font-weight:700;color:var(--muted)}
+.address-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(158px,100%),1fr));gap:12px;margin-top:8px}
+.address-opt{min-height:56px;text-align:left;padding:14px 16px;border-radius:18px;border:3px solid var(--line);background:var(--card2)}
+.address-opt:hover{border-color:var(--violet)}
+.address-opt[aria-checked=true]{border-color:var(--violet);background:var(--card);box-shadow:var(--shadow)}
+.address-opt .ao-title{display:block;font-family:"Baloo 2",sans-serif;font-weight:800;font-size:1.18rem}
+.address-opt .ao-desc{display:block;color:var(--muted);font-size:.94rem;margin-top:2px;line-height:1.4}
+.parent-profile .address-opt{padding:10px 12px}
+.mission-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.progress-dots{display:flex;gap:8px;flex-wrap:wrap;margin-right:auto}
+.pdot{width:20px;height:20px;border-radius:50%;background:var(--card2);border:3px solid var(--line)}
+.pdot.done{background:var(--teal);border-color:var(--teal)}
+.pdot.now{border-color:var(--pink);background:var(--pink)}
+.area-tag{display:inline-block;padding:5px 16px;border-radius:999px;font-weight:700;color:#fff;font-size:.98rem}
+.q-prompt{font-family:"Baloo 2",sans-serif;font-size:clamp(1.7rem,4.6vw,2.5rem);font-weight:800;text-align:center;margin:14px 0 6px;line-height:1.25}
+.q-sub{text-align:center;color:var(--muted);font-size:1.1rem;margin:0 0 8px}
+.visual{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:26px;padding:22px 10px;min-height:120px}
+.dots{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;max-width:340px}
+.dot{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:1rem;box-shadow:inset 0 -4px 0 rgba(0,0,0,.15)}
+.dot.star{background:transparent;box-shadow:none;color:var(--sun);font-size:2rem;width:34px;height:34px}
+.group-box{border:3px dashed var(--line);border-radius:20px;padding:16px;background:var(--card2);text-align:center}
+.group-box .cap{font-weight:700;color:var(--muted);margin-top:10px}
+.group-box.leftover{border:3px solid var(--coral);background:var(--warn-bg)}
+.group-box.leftover .cap{color:var(--coral)}
+.visual.compact{gap:14px}
+.visual.compact .group-box{padding:12px}
+.visual.compact .dots{max-width:160px;gap:6px}
+.visual.compact .dot.star{font-size:1.55rem;width:28px;height:28px}
+.array{display:grid;gap:6px;justify-content:center}
+.array .dot{width:26px;height:26px}
+.tens-wrap{display:flex;gap:26px;align-items:flex-end;justify-content:center;flex-wrap:wrap}
+.rod{display:flex;flex-direction:column;gap:3px}
+.rod i{width:26px;height:15px;border-radius:5px;background:var(--pv-tens);display:block}
+.units{display:grid;grid-template-columns:repeat(3,26px);gap:5px}
+.units i{width:26px;height:26px;border-radius:7px;background:var(--pv-units);display:block}
+.hundred{display:grid;grid-template-columns:repeat(10,15px);gap:3px}
+.hundred i{width:15px;height:15px;border-radius:4px;background:var(--pv-hundreds);display:block}
+.pv-h{color:var(--pv-hundreds);font-weight:700}
+.pv-t{color:var(--pv-tens);font-weight:700}
+.pv-u{color:var(--pv-units);font-weight:700}
+.nl{width:100%;max-width:640px;margin:0 auto}
+.nl-line{position:relative;height:8px;border-radius:99px;background:var(--line);margin:44px 14px 34px}
+.nl-tick{position:absolute;top:-9px;width:4px;height:26px;border-radius:4px;background:var(--muted);transform:translateX(-50%)}
+.nl-lab{position:absolute;top:22px;transform:translateX(-50%);font-weight:700;color:var(--muted)}
+.nl-mark{position:absolute;top:-46px;transform:translateX(-50%);font-size:1.7rem;color:var(--pink)}
+.nl-jump{position:absolute;top:-40px;height:34px;border:4px solid var(--teal);border-bottom:none;border-radius:60px 60px 0 0}
+.nl-jump span{position:absolute;top:-34px;left:50%;transform:translateX(-50%);font-weight:800;color:var(--teal);white-space:nowrap}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:10px}
+.choice{min-height:84px;border-radius:22px;border:3px solid var(--line);background:var(--card2);font-family:"Baloo 2",sans-serif;font-size:1.9rem;font-weight:800;padding:14px}
+.choice:hover:not(:disabled){border-color:var(--violet);transform:translateY(-2px)}
+.choice.correct{background:var(--good-bg);border-color:var(--good);color:var(--good)}
+.choice.wrong{background:var(--warn-bg);border-color:var(--sun);opacity:.75}
+.choice:disabled{cursor:default}
+.feedback{margin-top:20px;border-radius:20px;padding:20px 22px;font-size:1.13rem;display:none}
+.feedback.show{display:block}
+.feedback.good{background:var(--good-bg);border:2px solid var(--good)}
+.feedback.retry{background:var(--warn-bg);border:2px solid var(--sun)}
+.feedback .fb-title{font-family:"Baloo 2",sans-serif;font-weight:800;font-size:1.35rem;margin-bottom:4px}
+.hintbox{margin-top:18px;border-radius:20px;padding:18px 22px;background:var(--card2);border:2px dashed var(--violet);display:none}
+.hintbox.show{display:block}
+.q-tools{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:20px}
+.parent-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:18px;margin-top:16px}
+.parent-profile{background:var(--card2);border:2px solid var(--line);border-radius:20px;padding:20px}
+.parent-area{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 0;border-bottom:2px solid var(--line)}
+.parent-area:last-of-type{border-bottom:none}
+.lvl-ctrl{display:inline-flex;align-items:center;gap:10px}
+.lvl-ctrl button{width:48px;height:48px;border-radius:50%;border:2px solid var(--line);background:var(--card2);font-size:1.4rem;font-weight:800}
+.modal-bg{position:fixed;inset:0;background:rgba(30,18,60,.55);display:grid;place-items:center;padding:20px;z-index:50}
+.modal{background:var(--card);border-radius:var(--radius);padding:28px;max-width:480px;width:100%;box-shadow:var(--shadow)}
+.modal .row{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));background:var(--ink);color:var(--bg);padding:14px 26px;border-radius:999px;font-weight:700;z-index:60;box-shadow:var(--shadow);max-width:92vw;text-align:center}
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:40}
+.confetti i{position:absolute;top:-40px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+.pin-dots{display:flex;gap:14px;justify-content:center;margin:22px 0}
+.pin-dots i{width:22px;height:22px;border-radius:50%;border:3px solid var(--line);background:var(--card2)}
+.pin-dots i.full{background:var(--violet);border-color:var(--violet)}
+.pin-pad{display:grid;grid-template-columns:repeat(3,84px);gap:14px;justify-content:center}
+.pin-pad button{height:72px;border-radius:20px;border:2px solid var(--line);background:var(--card2);font-family:"Baloo 2",sans-serif;font-size:1.6rem;font-weight:800}
+.pin-pad button:hover{border-color:var(--violet)}
+.row-flex{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.mt{margin-top:22px}.mb{margin-bottom:16px}
+@media (max-width:760px){
+  body{font-size:18px}
+  .wrap{padding:14px 14px 48px}
+  .hero,.grid2{grid-template-columns:1fr}
+  .card{padding:20px}
+  .area-row{grid-template-columns:118px 1fr 40px}
+  .choices{gap:12px}
+  .choice{min-height:76px;font-size:1.65rem}
+  table.stats th,table.stats td{padding:10px 6px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001s!important;transition-duration:.001s!important}
+}
+</style>
+</head>
+<body>
+<div class="wrap" id="app" aria-live="off"></div>
+<div id="overlay"></div>
+
+<script>
+"use strict";
+/* ============================================================
+   CONFIGURAZIONE — per cambiare il nome del gioco basta
+   modificare "gameName" qui sotto (oppure dall'Area genitore).
+   Sito statico: nessun backend, nessuna chiave. Adatto a
+   GitHub Pages. I progressi sono salvati nel browser
+   (localStorage) con backup JSON esportabile/importabile.
+   La struttura dati è versionata per un futuro salvataggio cloud.
+   ============================================================ */
+var CONFIG = {
+  gameName: "Numerando",
+  missionLength: 8,
+  storageKey: "numerando-data-v1"
+};
+
+var AREAS = {
+  senso:      { name: "Senso dei numeri", color: "#0ea5a4" },
+  operazioni: { name: "Operazioni",       color: "#ef5da8" },
+  tabelline:  { name: "Tabelline",        color: "#7c4dff" },
+  divisioni:  { name: "Divisioni",        color: "#e8590c" }
+};
+var AREA_KEYS = ["senso", "operazioni", "tabelline", "divisioni"];
+/* Livello di partenza di ogni area per un profilo nuovo (o migrato):
+   le divisioni partono dal livello 1, concreto e senza resto. */
+var START_LEVELS = { senso: 2, operazioni: 2, tabelline: 2, divisioni: 1 };
+
+var TAG_LABELS = {
+  "confronto-numeri": "Confronto tra numeri",
+  "confronto-quantita": "Confronto tra quantità",
+  "decine-unita": "Decine e unità",
+  "linea-numeri": "Linea dei numeri",
+  "prima-dopo": "Numero prima / dopo",
+  "vicino-decina": "Vicino alla decina",
+  "addizione": "Addizioni",
+  "sottrazione": "Sottrazioni",
+  "addendo-mancante": "Addendo mancante",
+  "schieramento": "Schieramenti (file × colonne)",
+  "gruppi-uguali": "Gruppi uguali",
+  "richiamo-tabellina": "Richiamo tabelline",
+  "fattore-mancante": "Fattore mancante",
+  "divisione-condivisione": "Divisioni (condividere)",
+  "divisione-ripartizione": "Divisioni: ripartizione",
+  "divisione-raggruppamento": "Divisioni: raggruppamento",
+  "divisione-ponte": "Divisioni: ponte con le tabelline",
+  "divisione-esatta": "Divisioni esatte (divisori 6–9)",
+  "divisione-resto": "Divisioni con resto",
+  "divisione-grandi": "Divisioni con numeri grandi"
+};
+
+var STAGES = [
+  { stars: 0,  name: "Piccola scintilla" },
+  { stars: 10, name: "Stellina curiosa" },
+  { stars: 25, name: "Esploratrice luminosa" },
+  { stars: 45, name: "Guardiana delle stelle" },
+  { stars: 70, name: "Regina della galassia gentile" }
+];
+var ACCESSORIES = [
+  { id: "fiocco",    stars: 5,  name: "Fiocco rosa",      icon: "🎀" },
+  { id: "fiore",     stars: 15, name: "Fiore magico",     icon: "🌸" },
+  { id: "collana",   stars: 25, name: "Collana di stelle",icon: "⭐" },
+  { id: "ali",       stars: 35, name: "Ali di luce",      icon: "🦋" },
+  { id: "bacchetta", stars: 50, name: "Bacchetta stellare",icon: "🪄" },
+  { id: "corona",    stars: 70, name: "Corona d'oro",     icon: "👑" }
+];
+var COLORS = [
+  { id: "viola",    name: "Viola",    main: "#7c4dff", dark: "#5e35c9", light: "#c9b3ff" },
+  { id: "rosa",     name: "Rosa",     main: "#ef5da8", dark: "#c73a84", light: "#ffc2dd" },
+  { id: "turchese", name: "Turchese", main: "#0ea5a4", dark: "#0b7c7b", light: "#a7e8e7" },
+  { id: "corallo",  name: "Corallo",  main: "#ff7a59", dark: "#d9542f", light: "#ffc9b8" }
+];
+
+/* Come il gioco si rivolge alla persona: "lei", "lui" oppure "nome"
+   (non specificato: si usa solo il nome, con frasi neutre). */
+var ADDRESS_OPTIONS = [
+  { id: "lei",  title: "Lei",         desc: "Bambina, ragazza o adulta. Es.: «Brava, sei pronta!»" },
+  { id: "lui",  title: "Lui",         desc: "Bambino, ragazzo o adulto. Es.: «Bravo, sei pronto!»" },
+  { id: "nome", title: "Solo il nome", desc: "Non specificato. Es.: «Ottimo lavoro!» senza lei o lui." }
+];
+function addressOf(profile) {
+  var a = profile && profile.addressAs;
+  return (a === "lei" || a === "lui") ? a : "nome";
+}
+/* Sceglie la formulazione giusta per il profilo: femminile, maschile o neutra. */
+function pickGender(profile, fem, masc, neutral) {
+  var a = addressOf(profile);
+  return a === "lei" ? fem : a === "lui" ? masc : neutral;
+}
+function addressOptionsHTML(selected, act, profileId) {
+  return '<div class="address-opts" role="radiogroup" aria-label="Come deve rivolgersi a te il gioco">' +
+    ADDRESS_OPTIONS.map(function (o) {
+      return '<button type="button" class="address-opt" role="radio" aria-checked="' + (selected === o.id) +
+        '" data-act="' + act + '" data-val="' + o.id + '"' +
+        (profileId ? ' data-id="' + profileId + '"' : "") + ">" +
+        '<span class="ao-title">' + o.title + '</span><span class="ao-desc">' + o.desc + "</span></button>";
+    }).join("") + "</div>";
+}
+
+/* ---------------- Stato e salvataggio ---------------- */
+function defaultData() {
+  return {
+    version: 1,
+    settings: { gameName: CONFIG.gameName, pinHash: null, sound: true },
+    profiles: [],
+    activeProfileId: null
+  };
+}
+var DB = load();
+var view = "profiles";       // profiles | home | mission | result | parent-gate | parent
+var parentUnlocked = false;
+var lastResult = null;
+var feedbackState = null;    // {kind:'good'|'retry'|'reveal', title, text}
+var hintShown = false;
+var chosenWrong = [];
+var newProfileColor = "viola";
+var newProfileAddress = "nome";
+var newProfileName = "";
+var pinBuffer = "";
+var pinMode = "enter";       // enter | create | confirm | change
+var pinFirst = "";
+
+function load() {
+  try {
+    var raw = localStorage.getItem(CONFIG.storageKey);
+    if (!raw) return defaultData();
+    var d = JSON.parse(raw);
+    if (!d || d.version !== 1 || !Array.isArray(d.profiles)) return defaultData();
+    d.settings = Object.assign(defaultData().settings, d.settings || {});
+    normalizeProfiles(d);
+    return d;
+  } catch (e) { return defaultData(); }
+}
+function normalizeProfiles(data) {
+  (data.profiles || []).forEach(function (pr) {
+    // Profili creati prima di questa scelta: nessun addressAs = frasi neutre.
+    if (pr.addressAs !== "lei" && pr.addressAs !== "lui" && pr.addressAs !== "nome")
+      delete pr.addressAs;
+    // Migrazione: aree aggiunte in seguito (es. Divisioni) partono dal
+    // livello iniziale, senza toccare progressi e statistiche esistenti.
+    // Vale anche per i backup esportati dalle versioni precedenti.
+    pr.levels = pr.levels || {};
+    pr.streaks = pr.streaks || {};
+    pr.stats = pr.stats || { answered: 0, correctFirst: 0, errorsByTag: {}, byArea: {} };
+    pr.stats.errorsByTag = pr.stats.errorsByTag || {};
+    pr.stats.byArea = pr.stats.byArea || {};
+    AREA_KEYS.forEach(function (k) {
+      var lv = parseInt(pr.levels[k], 10);
+      pr.levels[k] = isNaN(lv) ? START_LEVELS[k] : Math.min(5, Math.max(1, lv));
+      if (typeof pr.streaks[k] !== "number") pr.streaks[k] = 0;
+      if (!pr.stats.byArea[k]) pr.stats.byArea[k] = { answered: 0, correctFirst: 0 };
+    });
+  });
+}
+function save() {
+  try { localStorage.setItem(CONFIG.storageKey, JSON.stringify(DB)); } catch (e) {}
+}
+function gameName() { return (DB.settings.gameName || CONFIG.gameName).trim() || CONFIG.gameName; }
+function activeProfile() {
+  for (var i = 0; i < DB.profiles.length; i++)
+    if (DB.profiles[i].id === DB.activeProfileId) return DB.profiles[i];
+  return null;
+}
+function uid() { return "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+function newProfile(name, colorId, addressAs) {
+  return {
+    id: uid(), name: name, color: colorId,
+    addressAs: (addressAs === "lei" || addressAs === "lui") ? addressAs : "nome",
+    createdAt: new Date().toISOString(),
+    stars: 0, missions: 0,
+    levels: { senso: 2, operazioni: 2, tabelline: 2, divisioni: 1 },
+    streaks: { senso: 0, operazioni: 0, tabelline: 0, divisioni: 0 },
+    stats: { answered: 0, correctFirst: 0, errorsByTag: {}, byArea: {
+      senso: { answered: 0, correctFirst: 0 },
+      operazioni: { answered: 0, correctFirst: 0 },
+      tabelline: { answered: 0, correctFirst: 0 },
+      divisioni: { answered: 0, correctFirst: 0 } } },
+    mission: null, lastPlayedAt: null
+  };
+}
+function stageOf(stars) {
+  var s = 0;
+  STAGES.forEach(function (st, i) { if (stars >= st.stars) s = i; });
+  return s;
+}
+function hasAcc(profile, id) {
+  var a = ACCESSORIES.filter(function (x) { return x.id === id; })[0];
+  return a && profile.stars >= a.stars;
+}
+function colorOf(profile) {
+  return COLORS.filter(function (c) { return c.id === (profile && profile.color); })[0] || COLORS[0];
+}
+
+/* ---------------- Utilità ---------------- */
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+  });
+}
+function rnd(min, max) { return min + Math.floor(Math.random() * (max - min + 1)); }
+function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+function shuffle(arr) {
+  var a = arr.slice();
+  for (var i = a.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+function choicesFor(answer, spread, minVal) {
+  var set = [answer], guard = 0;
+  while (set.length < 4 && guard++ < 200) {
+    var d = pick([-1, 1]) * rnd(1, spread);
+    var v = answer + d;
+    if (v >= (minVal == null ? 0 : minVal) && set.indexOf(v) === -1) set.push(v);
+  }
+  var extra = answer + spread + 1;
+  while (set.length < 4) { if (set.indexOf(extra) === -1) set.push(extra); extra++; }
+  return shuffle(set);
+}
+function toast(msg) {
+  var old = document.querySelector(".toast"); if (old) old.remove();
+  var t = document.createElement("div");
+  t.className = "toast"; t.textContent = msg; t.setAttribute("role", "status");
+  document.body.appendChild(t);
+  setTimeout(function () { t.remove(); }, 3400);
+}
+function pinHash(pin) { // protezione leggera sul dispositivo, non sicurezza vera
+  var h = 5381;
+  for (var i = 0; i < pin.length; i++) h = ((h << 5) + h + pin.charCodeAt(i)) >>> 0;
+  return "h" + h.toString(36);
+}
+function speak(text) {
+  try {
+    if (!("speechSynthesis" in window)) { toast("La voce non è disponibile su questo dispositivo."); return; }
+    window.speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(text);
+    u.lang = "it-IT"; u.rate = 0.88; u.pitch = 1.05;
+    var voices = window.speechSynthesis.getVoices().filter(function (v) { return v.lang && v.lang.indexOf("it") === 0; });
+    if (voices.length) u.voice = voices[0];
+    window.speechSynthesis.speak(u);
+  } catch (e) { toast("La voce non è disponibile su questo dispositivo."); }
+}
+var audioCtx = null;
+function chime(ok) {
+  if (!DB.settings.sound) return;
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    var notes = ok ? [659.25, 783.99, 1046.5] : [523.25, 659.25];
+    notes.forEach(function (f, i) {
+      var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = "sine"; o.frequency.value = f;
+      var t = audioCtx.currentTime + i * 0.13;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.16, t + 0.03);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.42);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(t); o.stop(t + 0.45);
+    });
+  } catch (e) {}
+}
+function confetti() {
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var box = document.createElement("div"); box.className = "confetti";
+  var glyphs = ["★", "♥", "✿", "●"], cols = ["#ef5da8", "#ffb020", "#0ea5a4", "#7c4dff", "#ff7a59"];
+  for (var i = 0; i < 42; i++) {
+    var s = document.createElement("i");
+    s.textContent = pick(glyphs);
+    s.style.left = rnd(0, 98) + "vw";
+    s.style.color = pick(cols);
+    s.style.fontSize = rnd(16, 34) + "px";
+    s.style.animationDuration = (rnd(22, 38) / 10) + "s";
+    s.style.animationDelay = (rnd(0, 9) / 10) + "s";
+    box.appendChild(s);
+  }
+  document.body.appendChild(box);
+  setTimeout(function () { box.remove(); }, 5200);
+}
+
+/* ---------------- Personaggio (SVG originale) ---------------- */
+function characterSVG(profile, size) {
+  var c = colorOf(profile);
+  var stage = profile ? stageOf(profile.stars) : 0;
+  var scale = 0.86 + stage * 0.07;
+  var bow = profile && hasAcc(profile, "fiocco");
+  var flower = profile && hasAcc(profile, "fiore");
+  var necklace = profile && hasAcc(profile, "collana");
+  var wings = profile && hasAcc(profile, "ali");
+  var wand = profile && hasAcc(profile, "bacchetta");
+  var crown = profile && hasAcc(profile, "corona");
+  var hair = stage >= 2 ? "#6b4226" : "#8a5a33";
+  var s = "";
+  s += '<svg width="' + size + '" height="' + Math.round(size * 1.18) + '" viewBox="0 0 200 236" role="img" aria-label="La tua stellina" style="max-width:100%;height:auto">';
+  s += '<g transform="translate(100 118) scale(' + scale + ') translate(-100 -118)">';
+  if (wings) {
+    s += '<ellipse cx="38" cy="118" rx="34" ry="52" fill="' + c.light + '" opacity=".75" transform="rotate(-24 38 118)"/>';
+    s += '<ellipse cx="162" cy="118" rx="34" ry="52" fill="' + c.light + '" opacity=".75" transform="rotate(24 162 118)"/>';
+  }
+  // gambe e scarpe
+  s += '<rect x="84" y="186" width="11" height="30" rx="5" fill="#ffd9c2"/><rect x="105" y="186" width="11" height="30" rx="5" fill="#ffd9c2"/>';
+  s += '<ellipse cx="88" cy="220" rx="13" ry="7" fill="' + c.dark + '"/><ellipse cx="112" cy="220" rx="13" ry="7" fill="' + c.dark + '"/>';
+  // braccia
+  s += '<path d="M72 128 Q46 146 42 168" stroke="#ffd9c2" stroke-width="13" fill="none" stroke-linecap="round"/>';
+  s += '<path d="M128 128 Q154 112 160 92" stroke="#ffd9c2" stroke-width="13" fill="none" stroke-linecap="round"/>';
+  // vestito
+  s += '<path d="M84 106 Q100 114 116 106 L140 196 Q100 212 60 196 Z" fill="' + c.main + '"/>';
+  s += '<path d="M92 110 Q100 115 108 110 L124 196 Q100 205 76 196 Z" fill="' + c.light + '" opacity=".55"/>';
+  if (stage >= 1) s += '<path d="M58 192 Q100 210 142 192 L138 205 Q100 220 62 205 Z" fill="' + c.dark + '"/>';
+  // stelline sul vestito secondo lo stadio
+  var dressStars = [[100, 150], [84, 172], [116, 172], [92, 132], [110, 138]];
+  for (var i = 0; i < Math.min(stage + 1, dressStars.length); i++) {
+    s += '<text x="' + dressStars[i][0] + '" y="' + dressStars[i][1] + '" font-size="15" fill="#ffd94d" text-anchor="middle">★</text>';
+  }
+  // testa e capelli
+  if (stage >= 2) s += '<path d="M62 62 Q54 130 68 150 L84 150 Q74 104 78 70 Z" fill="' + hair + '"/><path d="M138 62 Q146 130 132 150 L116 150 Q126 104 122 70 Z" fill="' + hair + '"/>';
+  s += '<circle cx="100" cy="72" r="40" fill="#ffe3cf"/>';
+  s += '<path d="M60 72 Q58 30 100 30 Q142 30 140 72 Q128 46 100 46 Q72 46 60 72 Z" fill="' + hair + '"/>';
+  s += '<circle cx="100" cy="34" r="13" fill="' + hair + '"/>';
+  // viso
+  s += '<circle cx="85" cy="74" r="4.5" fill="#2d2145"/><circle cx="115" cy="74" r="4.5" fill="#2d2145"/>';
+  s += '<circle cx="86.5" cy="72.5" r="1.6" fill="#fff"/><circle cx="116.5" cy="72.5" r="1.6" fill="#fff"/>';
+  s += '<path d="M90 88 Q100 97 110 88" stroke="#c73a84" stroke-width="3.5" fill="none" stroke-linecap="round"/>';
+  s += '<circle cx="72" cy="86" r="7" fill="#ffb3cd" opacity=".8"/><circle cx="128" cy="86" r="7" fill="#ffb3cd" opacity=".8"/>';
+  if (necklace) s += '<path d="M84 106 Q100 120 116 106" stroke="#ffb020" stroke-width="3" fill="none"/><text x="100" y="124" font-size="16" fill="#ffb020" text-anchor="middle">★</text>';
+  if (bow) s += '<g transform="translate(126 40)"><path d="M0 0 L-17 -10 L-17 10 Z" fill="#ef5da8"/><path d="M0 0 L17 -10 L17 10 Z" fill="#ef5da8"/><circle r="6" fill="#c73a84"/></g>';
+  if (flower) s += '<g transform="translate(70 48)"><circle cx="0" cy="-8" r="7" fill="#ffb3cd"/><circle cx="8" cy="0" r="7" fill="#ffb3cd"/><circle cx="0" cy="8" r="7" fill="#ffb3cd"/><circle cx="-8" cy="0" r="7" fill="#ffb3cd"/><circle r="5" fill="#ffb020"/></g>';
+  if (crown) s += '<path d="M74 34 L80 12 L94 26 L100 8 L106 26 L120 12 L126 34 Q100 42 74 34 Z" fill="#ffb020" stroke="#d98a00" stroke-width="2"/>';
+  if (wand) s += '<line x1="160" y1="92" x2="178" y2="52" stroke="#b07a2a" stroke-width="5" stroke-linecap="round"/><text x="180" y="52" font-size="30" fill="#ffd94d" text-anchor="middle">★</text>';
+  s += "</g></svg>";
+  return s;
+}
+
+/* ---------------- Generatori di attività ----------------
+   Ogni attività: {area, tag, prompt, sub, visual, choices, answer,
+   hint, explanation}. Struttura estensibile: per aggiungere le
+   frazioni basterà un nuovo generatore e una nuova area.       */
+function dotVisual(count, kind, color) {
+  return { type: "dots", count: count, kind: kind || "star", color: color || "#7c4dff" };
+}
+function makeSenso(level) {
+  var maxN = [20, 50, 100, 200, 1000][level - 1];
+  var types = level === 1
+    ? ["confronto-quantita", "confronto-numeri", "prima-dopo", "linea-numeri"]
+    : ["confronto-numeri", "decine-unita", "linea-numeri", "prima-dopo", "vicino-decina", "confronto-quantita"];
+  var tag = pick(types);
+  var a, b, answer, prompt, visual, hint, expl, spread = 6;
+
+  if (tag === "confronto-quantita") {
+    a = rnd(4, 18); do { b = rnd(4, 18); } while (Math.abs(a - b) < 2);
+    answer = Math.max(a, b);
+    prompt = "Dove ci sono più stelle?";
+    visual = { type: "compare", a: a, b: b, kind: "star" };
+    hint = "Conta le stelle di ogni gruppo, una alla volta. Puoi toccarle con il dito mentre conti.";
+    expl = "Nel primo gruppo ci sono " + a + " stelle, nel secondo " + b + ". Il gruppo con più stelle ne ha " + answer + ".";
+    return finish("senso", tag, prompt, "Tocca il numero del gruppo più grande.", visual, shuffle([a, b, Math.min(a, b) + 1 === answer ? answer + 2 : Math.min(a, b) + 1, answer + 3].filter(function (v, i, arr) { return arr.indexOf(v) === i; })).slice(0, 4), answer, hint, expl);
+  }
+  if (tag === "confronto-numeri") {
+    a = rnd(11, maxN); do { b = rnd(11, maxN); } while (a === b);
+    answer = Math.max(a, b);
+    prompt = "Qual è il numero più grande?";
+    visual = { type: "twoNumbers", a: a, b: b };
+    hint = "Guarda prima le decine: chi ha più decine è più grande. Se le decine sono uguali, guarda le unità.";
+    expl = a + " e " + b + ": il più grande è " + answer + ".";
+    return finish("senso", tag, prompt, "", visual, choicesFor(answer, Math.max(4, Math.round(maxN / 8))), answer, hint, expl);
+  }
+  if (tag === "decine-unita") {
+    var hundreds = level >= 4 ? rnd(1, level === 5 ? 9 : 1) : 0;
+    var tens = rnd(1, 9), units = rnd(0, 9);
+    answer = hundreds * 100 + tens * 10 + units;
+    prompt = "Che numero è questo?";
+    visual = { type: "tens", hundreds: hundreds, tens: tens, units: units };
+    hint = (hundreds ? "Ogni grande quadrato verde vale 100. " : "") +
+      "Le colonne rosse sono le decine: ognuna vale 10. I quadratini blu sono le unità.";
+    expl = (hundreds ? hundreds + " centinaio = " + (hundreds * 100) + ". " : "") +
+      tens + " decine = " + (tens * 10) + ", più " + units + " unità: in tutto " + answer + ".";
+    return finish("senso", tag, prompt, hundreds ? "Conta centinaia, decine e unità." : "Conta decine e unità.", visual, choicesFor(answer, 12), answer, hint, expl);
+  }
+  if (tag === "linea-numeri") {
+    var step = level <= 2 ? 1 : pick([2, 5, 10]);
+    var start = rnd(0, Math.max(0, maxN - step * 10));
+    start = Math.round(start / step) * step;
+    var pos = rnd(2, 8);
+    answer = start + pos * step;
+    prompt = "Che numero manca sulla linea?";
+    visual = { type: "numberline", min: start, max: start + step * 10, step: step, mark: answer, hideMark: true };
+    hint = "Parti dal numero che conosci e conta i salti uno alla volta: ogni salto vale " + step + ".";
+    expl = "Contando a salti di " + step + " si arriva a " + answer + ".";
+    return finish("senso", tag, prompt, "", visual, choicesFor(answer, step * 3), answer, hint, expl);
+  }
+  if (tag === "vicino-decina") {
+    a = rnd(13, Math.min(maxN, 197));
+    var down = Math.floor(a / 10) * 10, up = down + 10;
+    answer = (a - down <= up - a) ? down : up;
+    prompt = a + " è più vicino a…";
+    visual = { type: "numberline", min: down, max: up, step: 1, mark: a, labelsOnlyEnds: true };
+    hint = "Guarda dove si trova " + a + " sulla linea: è più vicino al numero di sinistra o a quello di destra?";
+    expl = a + " dista " + Math.abs(a - down) + " da " + down + " e " + Math.abs(up - a) + " da " + up + ": è più vicino a " + answer + ".";
+    return finish("senso", tag, prompt, "", visual, shuffle([down, up, down - 10 >= 0 ? down - 10 : up + 10, up + 10]), answer, hint, expl);
+  }
+  // prima-dopo
+  a = rnd(11, maxN);
+  var after = Math.random() < 0.5;
+  answer = after ? a + 1 : a - 1;
+  prompt = after ? "Che numero viene subito dopo " + a + "?" : "Che numero viene subito prima di " + a + "?";
+  visual = { type: "numberline", min: Math.max(0, a - 5), max: a + 5, step: 1, mark: a, labelsOnlyEnds: false, hideMark: false };
+  hint = "Immagina di camminare sulla linea dei numeri: un passo " + (after ? "avanti" : "indietro") + " da " + a + ".";
+  expl = (after ? "Dopo " : "Prima di ") + a + " viene " + answer + ".";
+  return finish("senso", tag, prompt, "", visual, choicesFor(answer, 4), answer, hint, expl);
+}
+
+function makeOperazioni(level, address) {
+  var maxN = [20, 50, 100, 200, 500][level - 1];
+  var types = ["addizione", "sottrazione", "addizione", "sottrazione"];
+  if (level >= 2) types.push("addendo-mancante");
+  var tag = pick(types);
+  var a, b, answer, prompt, sub = "", visual, hint, expl;
+  var storiesAdd = [
+    ["Hai {a} stelle adesive.", "Ne ricevi altre {b}.", "Quante stelle hai ora?"],
+    ["Nel cestino ci sono {a} fragole.", "Ne aggiungi {b}.", "Quante fragole ci sono ora?"],
+    ["Hai raccolto {a} conchiglie.", "Ne trovi altre {b}.", "Quante conchiglie hai in tutto?"]
+  ];
+  var storiesSub = [
+    ["Hai {a} biscotti.", "Ne mangi {b}.", "Quanti biscotti restano?"],
+    ["Ci sono {a} palloncini.", "Ne volano via {b}.", "Quanti palloncini restano?"],
+    ["Hai {a} figurine.", "Ne regali {b} " +
+      (address === "lei" ? "a un'amica" : address === "lui" ? "a un amico" : "a un'altra persona") +
+      ".", "Quante figurine ti restano?"]
+  ];
+
+  if (tag === "addendo-mancante") {
+    a = rnd(6, Math.round(maxN * 0.7));
+    answer = rnd(3, Math.max(4, Math.round(maxN * 0.4)));
+    var total = a + answer;
+    prompt = a + " + ? = " + total;
+    sub = "Quanto manca per arrivare a " + total + "?";
+    visual = { type: "numberline", min: Math.max(0, a - 2), max: total + 2, step: 1, mark: a, jumpTo: total, labelsOnlyEnds: true };
+    hint = "Parti da " + a + " e conta quanti passi servono per arrivare a " + total + ".";
+    expl = "Da " + a + " a " + total + " ci sono " + answer + " passi: " + a + " + " + answer + " = " + total + ".";
+    return finish("operazioni", tag, prompt, sub, visual, choicesFor(answer, 5, 1), answer, hint, expl);
+  }
+
+  if (tag === "addizione") {
+    a = rnd(4, Math.round(maxN * 0.65));
+    b = rnd(3, Math.max(4, maxN - a));
+    answer = a + b;
+    var story = Math.random() < 0.55 && answer <= 40;
+    if (story) {
+      var st = pick(storiesAdd);
+      prompt = st[2];
+      sub = st[0].replace("{a}", a) + " " + st[1].replace("{b}", b);
+      visual = { type: "twoGroups", a: a, b: b, symbol: "+", kind: "star" };
+    } else {
+      prompt = a + " + " + b + " = ?";
+      visual = answer <= 30 ? { type: "twoGroups", a: a, b: b, symbol: "+", kind: "dot" }
+        : { type: "tens", hundreds: Math.floor(a / 100), tens: Math.floor((a % 100) / 10), units: a % 10 };
+      if (answer > 30) sub = "Ecco " + a + " in decine e unità. Aggiungi " + b + ".";
+    }
+    var toTen = (10 - (a % 10)) % 10;
+    hint = (toTen > 0 && b > toTen)
+      ? "Prova così: " + a + " + " + toTen + " fa " + (a + toTen) + " (una decina tonda!). Poi aggiungi ancora " + (b - toTen) + "."
+      : "Parti da " + a + " e conta in avanti di " + b + ", un passo alla volta.";
+    expl = a + " più " + b + " fa " + answer + ".";
+    return finish("operazioni", tag, prompt, sub, visual, choicesFor(answer, 6), answer, hint, expl);
+  }
+
+  // sottrazione
+  a = rnd(9, maxN);
+  b = rnd(3, Math.max(4, Math.round(a * 0.8)));
+  answer = a - b;
+  var story2 = Math.random() < 0.55 && a <= 36;
+  if (story2) {
+    var st2 = pick(storiesSub);
+    prompt = st2[2];
+    sub = st2[0].replace("{a}", a) + " " + st2[1].replace("{b}", b);
+    visual = { type: "takeAway", total: a, taken: b };
+  } else {
+    prompt = a + " − " + b + " = ?";
+    visual = a <= 30 ? { type: "takeAway", total: a, taken: b }
+      : { type: "tens", hundreds: Math.floor(a / 100), tens: Math.floor((a % 100) / 10), units: a % 10 };
+    if (a > 30) sub = "Ecco " + a + " in decine e unità. Togli " + b + ".";
+  }
+  var toTenDown = a % 10;
+  hint = (toTenDown > 0 && b > toTenDown)
+    ? "Prova così: togli prima " + toTenDown + " e arrivi a " + (a - toTenDown) + " (decina tonda!). Poi togli ancora " + (b - toTenDown) + "."
+    : "Parti da " + a + " e conta all'indietro di " + b + ", un passo alla volta.";
+  expl = a + " meno " + b + " fa " + answer + ".";
+  return finish("operazioni", tag, prompt, sub, visual, choicesFor(answer, 6), answer, hint, expl);
+}
+
+function makeTabelline(level, address) {
+  // Le tabelline dopo il 5 sono rinforzate: compaiono più spesso.
+  var pool = level === 1 ? [2, 5, 10, 3]
+    : level === 2 ? [3, 4, 6, 6, 7, 5]
+    : level === 3 ? [6, 7, 8, 6, 7, 4]
+    : level === 4 ? [7, 8, 9, 6, 7, 8]
+    : [6, 7, 8, 9, 7, 8, 9, 3, 4];
+  var types = ["schieramento", "gruppi-uguali", "richiamo-tabellina", "schieramento"];
+  if (level >= 3) types.push("fattore-mancante");
+  var tag = pick(types);
+  var x = pick(pool), y = rnd(2, 9), answer, prompt, sub = "", visual, hint, expl;
+  var repeated = function (n, times) {
+    var parts = []; for (var i = 0; i < times; i++) parts.push(n);
+    return parts.join(" + ");
+  };
+
+  if (tag === "schieramento") {
+    answer = x * y;
+    prompt = "Quante stelle ci sono in tutto?";
+    sub = x + " file da " + y + " stelle.";
+    visual = { type: "array", rows: x, cols: y };
+    hint = "Conta una fila alla volta: ogni fila ha " + y + " stelle e le file sono " + x + ".";
+    expl = x + " file da " + y + ": " + repeated(y, x) + " = " + answer + ". Cioè " + x + " × " + y + " = " + answer + ".";
+    return finish("tabelline", tag, prompt, sub, visual, multChoices(answer, x, y), answer, hint, expl);
+  }
+  if (tag === "gruppi-uguali") {
+    answer = x * y;
+    var things = pick(["caramelle", "perline", "adesivi", "fiori"]);
+    prompt = "Quante " + things + " ci sono in tutto?";
+    sub = "Ci sono " + x + " scatole con " + y + " " + things + " ciascuna.";
+    visual = { type: "groups", groups: x, per: y };
+    hint = "Ogni scatola ne ha " + y + ". Conta a salti di " + y + ", per " + x + " volte.";
+    expl = x + " gruppi da " + y + ": " + repeated(y, x) + " = " + answer + ". Cioè " + x + " × " + y + " = " + answer + ".";
+    return finish("tabelline", tag, prompt, sub, visual, multChoices(answer, x, y), answer, hint, expl);
+  }
+  if (tag === "fattore-mancante") {
+    answer = y;
+    prompt = x + " × ? = " + (x * y);
+    sub = "Quale numero manca?";
+    visual = { type: "array", rows: x, cols: y, hideSub: true };
+    hint = "Guarda lo schieramento: ci sono " + x + " file. Quante stelle ha ogni fila?";
+    expl = x + " file da " + y + " fanno " + (x * y) + ": il numero che manca è " + y + ".";
+    return finish("tabelline", tag, prompt, sub, visual, choicesFor(answer, 3, 1), answer, hint, expl);
+  }
+  // richiamo con supporto visivo disponibile nell'aiuto
+  answer = x * y;
+  prompt = x + " × " + y + " = ?";
+  sub = "Se vuoi, tocca «Aiuto» per vedere lo schieramento.";
+  visual = { type: "equation", text: x + " × " + y };
+  var known = x > 5 ? 5 : x - 1;
+  hint = "Scomponi: " + x + " × " + y + " = " + known + " × " + y + " più " + (x - known) + " × " + y +
+    ", cioè " + (known * y) + " + " + ((x - known) * y) + ". Oppure immagina " + x + " file da " + y + ".";
+  expl = x + " × " + y + " = " + answer + " (" + repeated(y, x) + ").";
+  var q = finish("tabelline", tag, prompt, sub, visual, multChoices(answer, x, y), answer, hint, expl);
+  q.helpVisual = { type: "array", rows: x, cols: y };
+  return q;
+}
+function multChoices(answer, x, y) {
+  var cand = [answer, answer + x, answer - x, answer + y, answer - y, answer + 10, answer - 10, (x + 1) * y, x * (y + 1)];
+  var set = [];
+  shuffle(cand).forEach(function (v) { if (v > 0 && set.indexOf(v) === -1 && set.length < 4) set.push(v); });
+  if (set.indexOf(answer) === -1) set[0] = answer;
+  var extra = answer + 1;
+  while (set.length < 4) { if (set.indexOf(extra) === -1) set.push(extra); extra++; }
+  return shuffle(set);
+}
+function finish(area, tag, prompt, sub, visual, choices, answer, hint, explanation) {
+  if (choices.indexOf(answer) === -1) choices[0] = answer;
+  choices = choices.filter(function (v, i) { return choices.indexOf(v) === i; });
+  var extra = answer + 2;
+  while (choices.length < 4) { if (choices.indexOf(extra) === -1) choices.push(extra); extra++; }
+  return {
+    area: area, tag: tag, prompt: prompt, sub: sub || "", visual: visual,
+    choices: shuffle(choices.slice(0, 4)), answer: answer,
+    hint: hint, explanation: explanation
+  };
+}
+/* ---------------- Divisioni: proposta graduale ----------------
+   Livello 1: ripartizione concreta, divisori 2–5, esatte, gruppi visibili.
+   Livello 2: raggruppamento e primo ponte con le tabelline (divisori 2–5).
+   Livello 3: divisori 6–9 esatti; schieramento presente o richiamabile
+              con «Aiuto» (supporto che sfuma con il successo).
+   Livello 4: resto (due passaggi: quoziente, poi resto) + esatte 6–9.
+   Livello 5: numeri più grandi con scomposizione e cubetti posizionali.
+   Il resto e i numeri grandi arrivano solo dopo che il livello è salito
+   grazie alle divisioni esatte: mai a un profilo iniziale.            */
+function divisionChoices(answer, others) {
+  var set = [answer];
+  shuffle(others.concat([answer + 1, answer - 1, answer + 2, answer - 2, answer + 3]))
+    .forEach(function (v) {
+      if (v >= 0 && set.indexOf(v) === -1 && set.length < 4) set.push(v);
+    });
+  var extra = answer + 4;
+  while (set.length < 4) { if (set.indexOf(extra) === -1) set.push(extra); extra++; }
+  return shuffle(set);
+}
+function finishDivision(tag, prompt, sub, visual, choices, answer, hint, expl, meta) {
+  var q = finish("divisioni", tag, prompt, sub, visual, choices, answer, hint, expl);
+  q.meta = meta; // {dividend, divisor, quotient, remainder}
+  return q;
+}
+function divRipartizione(dMin, dMax, qMin, qMax) {
+  var d = rnd(dMin, dMax), q = rnd(qMin, qMax), total = d * q;
+  return finishDivision("divisione-ripartizione",
+    "Quante stelline in ogni sacchetto?",
+    total + " stelline in " + d + " sacchetti uguali · " + total + " : " + d + " = ?",
+    { type: "groups", groups: d, per: q, kind: "star", caption: "Sacchetto" },
+    divisionChoices(q, [d]),
+    q,
+    "Conta le stelline di un sacchetto: sono tutti uguali. Oppure pensa: " + d + " × ? = " + total + ".",
+    "Ogni sacchetto ha " + q + " stelline: " + d + " gruppi da " + q + " fanno " + total +
+      ". Quindi " + total + " : " + d + " = " + q + ", perché " + d + " × " + q + " = " + total + ".",
+    { dividend: total, divisor: d, quotient: q, remainder: 0 });
+}
+function divRaggruppamento() {
+  var per = rnd(2, 5), groups = rnd(2, 6), total = per * groups;
+  return finishDivision("divisione-raggruppamento",
+    "Quanti sacchetti servono?",
+    total + " stelline, " + per + " in ogni sacchetto · " + total + " : " + per + " = ?",
+    { type: "groups", groups: groups, per: per, kind: "star", caption: per + " stelline" },
+    divisionChoices(groups, [per]),
+    groups,
+    "Conta i sacchetti già pronti. Oppure pensa: ? × " + per + " = " + total + ".",
+    "Servono " + groups + " sacchetti da " + per + ": " + groups + " × " + per + " = " + total +
+      ". Quindi " + total + " : " + per + " = " + groups + ".",
+    { dividend: total, divisor: per, quotient: groups, remainder: 0 });
+}
+function divPonte(big, fadeProb) {
+  var a = big ? rnd(6, 9) : rnd(2, 5);
+  var b = big ? rnd(2, 9) : rnd(2, 5);
+  var total = a * b;
+  // Tre forme sullo stesso schieramento: fattore mancante e le due divisioni.
+  var form = pick(["fattore", "divisione", "divisione"]);
+  var prompt, answer, other;
+  if (form === "fattore") {
+    if (Math.random() < 0.5) { prompt = a + " × ? = " + total; answer = b; other = a; }
+    else { prompt = "? × " + b + " = " + total; answer = a; other = b; }
+  } else {
+    var divisor = Math.random() < 0.5 ? a : b;
+    prompt = total + " : " + divisor + " = ?";
+    answer = total / divisor; other = divisor;
+  }
+  var faded = big && Math.random() < (fadeProb || 0);
+  var q = finishDivision("divisione-ponte",
+    prompt,
+    faded ? "Se vuoi, tocca «Aiuto» per vedere lo schieramento."
+          : "Guarda lo schieramento: " + a + " file da " + b + ".",
+    faded ? { type: "equation", text: prompt.replace(" = ?", "") }
+          : { type: "array", rows: a, cols: b },
+    divisionChoices(answer, [other]),
+    answer,
+    "Lo schieramento dice: " + a + " × " + b + " = " + total +
+      ". La divisione è l'operazione inversa della moltiplicazione.",
+    "Triade: " + a + " × " + b + " = " + total + " · " + total + " : " + a + " = " + b +
+      " · " + total + " : " + b + " = " + a + ".",
+    { dividend: total, divisor: a, quotient: b, remainder: 0 });
+  if (faded) q.helpVisual = { type: "array", rows: a, cols: b };
+  return q;
+}
+function divEsatta69(fadeProb) {
+  var d = rnd(6, 9), q = rnd(2, 9), total = d * q;
+  var faded = Math.random() < (fadeProb || 0);
+  var quest = finishDivision("divisione-esatta",
+    total + " : " + d + " = ?",
+    faded ? "Se vuoi, tocca «Aiuto» per vedere lo schieramento."
+          : "Usa lo schieramento: " + d + " file uguali.",
+    faded ? { type: "equation", text: total + " : " + d }
+          : { type: "array", rows: d, cols: q },
+    divisionChoices(q, [d]),
+    q,
+    "Pensa alla tabellina del " + d + ": " + d + " × 5 = " + (d * 5) +
+      ". Da lì conta a salti di " + d + " fino a " + total + ". Oppure: " + d + " × ? = " + total + ".",
+    total + " : " + d + " = " + q + ", perché " + d + " × " + q + " = " + total + ".",
+    { dividend: total, divisor: d, quotient: q, remainder: 0 });
+  if (faded) quest.helpVisual = { type: "array", rows: d, cols: q };
+  return quest;
+}
+function divResto(advanced) {
+  var d = advanced ? rnd(3, 6) : rnd(2, 5);
+  var q = advanced ? rnd(3, 7) : rnd(2, 6);
+  var r = rnd(1, d - 1);
+  var total = d * q + r;
+  var steps = [
+    {
+      prompt: "Quante stelline in ogni sacchetto?",
+      sub: total + " stelline in " + d + " sacchetti uguali. Alcune avanzano. · " + total + " : " + d,
+      choices: divisionChoices(q, [d]),
+      answer: q,
+      doneText: "In ogni sacchetto ci sono " + q + " stelline. Ora guarda quelle avanzate, separate dagli altri."
+    },
+    {
+      prompt: "Quante stelline avanzano?",
+      sub: "Guarda quelle separate, fuori dai sacchetti.",
+      choices: divisionChoices(r, [0, d]),
+      answer: r,
+      doneText: ""
+    }
+  ];
+  var quest = finishDivision("divisione-resto",
+    steps[0].prompt, steps[0].sub,
+    { type: "remainderGroups", groups: d, per: q, leftover: r },
+    steps[0].choices, steps[0].answer,
+    "Prima conta le stelline in un sacchetto, poi quelle separate. Controllo: " + d +
+      " × ? + resto = " + total + ", e il resto è sempre minore di " + d + ".",
+    d + " × " + q + " = " + (d * q) + " e " + total + " − " + (d * q) + " = " + r +
+      ". Quindi " + total + " : " + d + " = " + q + " con resto " + r +
+      " (il resto " + r + " è minore di " + d + ").",
+    { dividend: total, divisor: d, quotient: q, remainder: r });
+  quest.steps = steps;
+  quest.stepIndex = 0;
+  return quest;
+}
+function divGrandi() {
+  var dividend, d, parts;
+  if (Math.random() < 0.65) {
+    // Due cifre, scomponibili in decine + unità entrambe divisibili.
+    do {
+      d = pick([2, 3, 4, 5, 6]);
+      var tensQ = rnd(2, 4), tens = d * tensQ;
+      var unitsQ = rnd(0, 3), units = d * unitsQ;
+    } while (tens > 9 || units > 9 || tens * 10 + units < 40);
+    dividend = tens * 10 + units;
+    parts = units ? [tens * 10, units] : [tens * 10];
+  } else {
+    // Centinaia: scomposizione in pezzi "amici", ognuno divisibile per d
+    // (es. 120 : 3 = 90 + 30, non 100 + 20).
+    var tpl = pick([
+      [120, 3, [90, 30]], [180, 3, [150, 30]], [210, 3, [180, 30]],
+      [240, 4, [200, 40]], [280, 4, [240, 40]],
+      [150, 5, [100, 50]], [200, 5, [150, 50]]
+    ]);
+    dividend = tpl[0]; d = tpl[1]; parts = tpl[2];
+  }
+  var q = dividend / d;
+  return finishDivision("divisione-grandi",
+    dividend + " : " + d + " = ?",
+    "Scomponi: " + dividend + " = " + parts.join(" + ") + ".",
+    { type: "tens", hundreds: Math.floor(dividend / 100),
+      tens: Math.floor((dividend % 100) / 10), units: dividend % 10 },
+    divisionChoices(q, [q + 10, q - 10]),
+    q,
+    "Dividi un pezzo alla volta: " +
+      parts.map(function (p) { return p + " : " + d; }).join(", poi ") +
+      ". Poi somma i risultati. I cubetti aiutano: centinaia verdi, decine rosse, unità blu.",
+    parts.map(function (p) { return p + " : " + d + " = " + (p / d); }).join("; ") +
+      ". Somma: " + parts.map(function (p) { return p / d; }).join(" + ") + " = " + q +
+      ". Controllo: " + d + " × " + q + " = " + dividend + ".",
+    { dividend: dividend, divisor: d, quotient: q, remainder: 0, parts: parts });
+}
+function makeDivisioni(level, profile) {
+  // Il supporto visivo sfuma con i successi recenti nell'area (streak di
+  // risposte giuste al primo colpo): dopo un errore lo streak scende e lo
+  // schieramento torna visibile. Con «Aiuto» è sempre richiamabile.
+  var streak = profile && profile.streaks ? (profile.streaks.divisioni || 0) : 0;
+  var fadeProb = streak < 0 ? 0
+    : Math.min(0.8, (level >= 4 ? 0.25 : 0) + streak * 0.3);
+  if (level <= 1) return divRipartizione(2, 5, 2, 5);
+  if (level === 2) {
+    var t2 = pick(["raggruppamento", "raggruppamento", "ripartizione", "ponte"]);
+    if (t2 === "raggruppamento") return divRaggruppamento();
+    if (t2 === "ponte") return divPonte(false, 0);
+    return divRipartizione(2, 5, 3, 6);
+  }
+  if (level === 3) {
+    var t3 = pick(["esatta", "esatta", "ponte", "ripartizione"]);
+    if (t3 === "ponte") return divPonte(true, fadeProb);
+    if (t3 === "ripartizione") return divRipartizione(6, 9, 2, 5);
+    return divEsatta69(fadeProb);
+  }
+  if (level === 4) {
+    var t4 = pick(["resto", "resto", "esatta", "ponte"]);
+    if (t4 === "resto") return divResto(false);
+    if (t4 === "ponte") return divPonte(true, fadeProb);
+    return divEsatta69(fadeProb);
+  }
+  var t5 = pick(["grandi", "grandi", "resto", "esatta"]);
+  if (t5 === "grandi") return divGrandi();
+  if (t5 === "resto") return divResto(true);
+  return divEsatta69(fadeProb);
+}
+function makeQuestion(area, level, address, profile) {
+  if (area === "senso") return makeSenso(level);
+  if (area === "operazioni") return makeOperazioni(level, address);
+  if (area === "divisioni") return makeDivisioni(level, profile);
+  return makeTabelline(level, address);
+}
+
+/* ---------------- Rendering visivi ---------------- */
+function dotsHTML(count, kind, color) {
+  var s = '<div class="dots" aria-hidden="true">';
+  for (var i = 0; i < count; i++) {
+    if (kind === "star") s += '<span class="dot star">★</span>';
+    else s += '<span class="dot" style="background:' + (color || "#7c4dff") + '"></span>';
+  }
+  return s + "</div>";
+}
+function visualHTML(v) {
+  if (!v) return "";
+  var i, s = "";
+  if (v.type === "dots") return '<div class="visual">' + dotsHTML(v.count, v.kind, v.color) + "</div>";
+  if (v.type === "compare") {
+    return '<div class="visual">' +
+      '<div class="group-box">' + dotsHTML(v.a, "star") + '<div class="cap">Primo gruppo</div></div>' +
+      '<div class="group-box">' + dotsHTML(v.b, "star") + '<div class="cap">Secondo gruppo</div></div></div>';
+  }
+  if (v.type === "twoGroups") {
+    return '<div class="visual">' +
+      '<div class="group-box">' + dotsHTML(v.a, v.kind, "#ef5da8") + '<div class="cap">' + v.a + "</div></div>" +
+      '<div style="font-family:Baloo 2,sans-serif;font-size:2.4rem;font-weight:800">' + v.symbol + "</div>" +
+      '<div class="group-box">' + dotsHTML(v.b, v.kind, "#0ea5a4") + '<div class="cap">' + v.b + "</div></div></div>";
+  }
+  if (v.type === "takeAway") {
+    s = '<div class="visual"><div class="dots" aria-hidden="true">';
+    for (i = 0; i < v.total; i++) {
+      var taken = i >= v.total - v.taken;
+      s += '<span class="dot" style="background:' + (taken ? "transparent" : "#ef5da8") +
+        ";border:3px " + (taken ? "dashed var(--muted)" : "solid #ef5da8") + '"></span>';
+    }
+    return s + '</div></div><p class="center muted" style="margin-top:-8px">Quelle con il bordo tratteggiato vanno via: sono ' + v.taken + ".</p>";
+  }
+  if (v.type === "array") {
+    s = '<div class="visual"><div class="array" style="grid-template-columns:repeat(' + v.cols + ',26px)" aria-hidden="true">';
+    for (i = 0; i < v.rows * v.cols; i++)
+      s += '<span class="dot star" style="font-size:1.55rem;width:26px;height:26px">★</span>';
+    return s + "</div></div>";
+  }
+  if (v.type === "groups") {
+    s = '<div class="visual' + (v.kind === "star" ? " compact" : "") + '">';
+    for (var g = 0; g < v.groups; g++) {
+      s += '<div class="group-box">' + dotsHTML(v.per, v.kind || "dot", "#7c4dff") +
+        (v.caption ? '<div class="cap">' + esc(v.caption) + "</div>"
+          : v.hidePer ? '<div class="cap">?</div>' : "") + "</div>";
+    }
+    return s + "</div>";
+  }
+  if (v.type === "remainderGroups") {
+    s = '<div class="visual compact">';
+    for (var rg = 0; rg < v.groups; rg++) {
+      s += '<div class="group-box">' + dotsHTML(v.per, "star") +
+        '<div class="cap">Sacchetto</div></div>';
+    }
+    s += '<div class="group-box leftover">' + dotsHTML(v.leftover, "star") +
+      '<div class="cap">Avanzano</div></div>';
+    return s + "</div>";
+  }
+  if (v.type === "tens") {
+    s = '<div class="visual"><div class="tens-wrap">';
+    for (i = 0; i < (v.hundreds || 0); i++) {
+      s += '<div class="hundred" aria-hidden="true">';
+      for (var j = 0; j < 100; j++) s += "<i></i>";
+      s += "</div>";
+    }
+    for (i = 0; i < v.tens; i++) {
+      s += '<div class="rod" aria-hidden="true">';
+      for (var k = 0; k < 10; k++) s += "<i></i>";
+      s += "</div>";
+    }
+    if (v.units > 0) {
+      s += '<div class="units" aria-hidden="true">';
+      for (i = 0; i < v.units; i++) s += "<i></i>";
+      s += "</div>";
+    }
+    s += "</div></div>";
+    s += '<p class="center muted" style="margin-top:-6px">' +
+      (v.hundreds ? '<span class="pv-h">' + v.hundreds + (v.hundreds === 1 ? " centinaio" : " centinaia") + "</span> · " : "") +
+      '<span class="pv-t">' + v.tens + " decine</span> · " +
+      '<span class="pv-u">' + v.units + " unità</span></p>";
+    return s;
+  }
+  if (v.type === "twoNumbers") {
+    return '<div class="visual">' +
+      '<div class="group-box" style="min-width:130px"><div style="font-family:Baloo 2,sans-serif;font-size:2.6rem;font-weight:800">' + v.a + "</div></div>" +
+      '<div class="group-box" style="min-width:130px"><div style="font-family:Baloo 2,sans-serif;font-size:2.6rem;font-weight:800">' + v.b + "</div></div></div>";
+  }
+  if (v.type === "equation") {
+    return '<div class="visual"><div style="font-family:Baloo 2,sans-serif;font-size:3rem;font-weight:800">' +
+      esc(v.text) + (v.text.indexOf("=") === -1 ? " = ?" : "") + "</div></div>";
+  }
+  if (v.type === "numberline") {
+    var span = v.max - v.min || 1;
+    s = '<div class="visual"><div class="nl"><div class="nl-line">';
+    for (var n = v.min; n <= v.max; n += v.step) {
+      var left = ((n - v.min) / span) * 100;
+      s += '<span class="nl-tick" style="left:' + left + '%"></span>';
+      var showLab = v.labelsOnlyEnds ? (n === v.min || n === v.max || n === v.mark) : true;
+      if (showLab && !(v.hideMark && n === v.mark))
+        s += '<span class="nl-lab" style="left:' + left + '%">' + n + "</span>";
+      if (v.hideMark && n === v.mark)
+        s += '<span class="nl-lab" style="left:' + left + '%;color:var(--pink);font-size:1.3rem">?</span>';
+    }
+    if (v.mark != null && !v.hideMark) {
+      var ml = ((v.mark - v.min) / span) * 100;
+      s += '<span class="nl-mark" style="left:' + ml + '%">★</span>';
+    }
+    if (v.jumpTo != null && v.mark != null) {
+      var j1 = ((v.mark - v.min) / span) * 100, j2 = ((v.jumpTo - v.min) / span) * 100;
+      s += '<span class="nl-jump" style="left:' + j1 + "%;width:" + (j2 - j1) + '%"><span>?</span></span>';
+    }
+    return s + "</div></div></div>";
+  }
+  return "";
+}
+
+/* ---------------- Schermate ---------------- */
+var app = document.getElementById("app");
+var overlay = document.getElementById("overlay");
+
+function topbar() {
+  return '<div class="topbar">' +
+    '<div class="brand"><span class="mark">★</span>' + esc(gameName()) + "</div>" +
+    '<button class="chipbtn" data-act="sound" aria-label="Attiva o disattiva i suoni">' +
+      (DB.settings.sound ? "🔊 Suoni" : "🔇 Suoni") + "</button>" +
+    '<button class="chipbtn" data-act="parent">Area genitore</button></div>';
+}
+function render() {
+  document.title = gameName();
+  if (view === "profiles") renderProfiles();
+  else if (view === "home") renderHome();
+  else if (view === "mission") renderMission();
+  else if (view === "result") renderResult();
+  else if (view === "parent-gate") renderParentGate();
+  else if (view === "parent") renderParent();
+  window.scrollTo(0, 0);
+}
+
+function renderProfiles() {
+  var cards = DB.profiles.map(function (p) {
+    return '<button class="profile-card" data-act="select-profile" data-id="' + p.id + '">' +
+      characterSVG(p, 110) +
+      '<div class="pn">' + esc(p.name) + "</div>" +
+      '<div class="muted">★ ' + p.stars + " stelle · " + STAGES[stageOf(p.stars)].name + "</div></button>";
+  }).join("");
+  app.innerHTML = topbar() +
+    '<section class="card center">' +
+    "<h1 style=\"font-size:clamp(1.9rem,5vw,2.8rem)\">Ciao! Chi gioca oggi?</h1>" +
+    '<p class="muted" style="font-size:1.12rem">Scegli il tuo profilo, oppure creane uno nuovo.<br>La tua stellina ti aspetta.</p>' +
+    (DB.profiles.length ? '<div class="profiles">' + cards + "</div>" : "") +
+    '<div style="max-width:520px;margin:26px auto 0;text-align:left">' +
+    "<h2>" + (DB.profiles.length ? "Nuovo profilo" : "Crea il tuo profilo") + "</h2>" +
+    '<label class="flabel" for="np-name">Il tuo nome o soprannome</label>' +
+    '<input type="text" id="np-name" maxlength="24" placeholder="Scrivi qui…" autocomplete="off" value="' + esc(newProfileName) + '">' +
+    '<label class="flabel">Come deve rivolgersi a te il gioco?</label>' +
+    addressOptionsHTML(newProfileAddress, "pick-address", null) +
+    '<p class="muted" style="font-size:.96rem;margin:8px 0 0">Puoi cambiarlo quando vuoi, anche più tardi.</p>' +
+    '<label class="flabel">Colore preferito della stellina</label>' +
+    '<div class="swatches" role="radiogroup" aria-label="Colore preferito" style="margin-bottom:34px">' +
+    COLORS.map(function (c) {
+      return '<button class="swatch" role="radio" aria-checked="' + (newProfileColor === c.id) +
+        '" data-act="pick-color" data-id="' + c.id + '" style="background:' + c.main +
+        '" aria-label="' + c.name + '"><span>' + c.name + "</span></button>";
+    }).join("") + "</div>" +
+    '<button class="btn btn-primary bigbtn" data-act="create-profile">Inizia a giocare ★</button>' +
+    "</div></section>";
+}
+
+function renderHome() {
+  var p = activeProfile();
+  if (!p) { view = "profiles"; renderProfiles(); return; }
+  var stage = stageOf(p.stars);
+  var nextStage = STAGES[stage + 1];
+  var nodes = "";
+  var totalNodes = Math.max(10, p.missions + 3);
+  for (var i = 0; i < totalNodes; i++) {
+    if (i > 0) nodes += '<span class="node-sep"></span>';
+    if (i < p.missions) nodes += '<span class="node done" title="Missione completata">✓</span>';
+    else if (i === p.missions) nodes += '<span class="node next" title="Prossima missione">★</span>';
+    else nodes += '<span class="node">' + (i + 1) + "</span>";
+  }
+  var areaRows = AREA_KEYS.map(function (k) {
+    var lv = p.levels[k];
+    return '<div class="area-row"><span class="nm">' + AREAS[k].name + '</span>' +
+      '<span class="bar"><i style="width:' + (lv / 5 * 100) + "%;background:" + AREAS[k].color + '"></i></span>' +
+      '<span class="muted">Liv. ' + lv + "</span></div>";
+  }).join("");
+  var accs = ACCESSORIES.map(function (a) {
+    var got = p.stars >= a.stars;
+    return '<div class="acc' + (got ? "" : " locked") + '"><span class="ic">' + a.icon + "</span>" +
+      esc(a.name) + '<span class="muted">' + (got ? "Sbloccato!" : "★ " + a.stars) + "</span></div>";
+  }).join("");
+  var inMission = p.mission && p.mission.index < CONFIG.missionLength;
+
+  var intro = inMission
+    ? pickGender(p,
+        "Hai una missione iniziata: sei arrivata all'attività " + (p.mission.index + 1) + " di " + CONFIG.missionLength + ". Riprendiamo da lì?",
+        "Hai una missione iniziata: sei arrivato all'attività " + (p.mission.index + 1) + " di " + CONFIG.missionLength + ". Riprendiamo da lì?",
+        "Hai una missione iniziata: sei all'attività " + (p.mission.index + 1) + " di " + CONFIG.missionLength + ". Riprendiamo da lì?")
+    : pickGender(p,
+        "Pronta per una nuova missione? Otto piccole attività tra numeri, operazioni, tabelline e divisioni. Senza fretta: qui gli errori aiutano a capire.",
+        "Pronto per una nuova missione? Otto piccole attività tra numeri, operazioni, tabelline e divisioni. Senza fretta: qui gli errori aiutano a capire.",
+        "Si parte per una nuova missione, " + esc(p.name) + "? Otto piccole attività tra numeri, operazioni, tabelline e divisioni. Senza fretta: qui gli errori aiutano a capire.");
+  app.innerHTML = topbar() +
+    '<section class="card"><div class="hero">' +
+    "<div><h1>Ciao, " + esc(p.name) + "!</h1>" +
+    "<p>" + intro + "</p>" +
+    '<button class="btn btn-primary bigbtn" data-act="start-mission">' +
+      (inMission ? "Continua la missione ★" : "Inizia la missione ★") + "</button>" +
+    '<div class="row-flex mt"><button class="btn btn-soft" data-act="switch-profile">Cambia profilo</button>' +
+    '<button class="btn btn-soft" data-act="address-settings">Come mi rivolgo a te</button></div>' +
+    "</div>" +
+    '<div class="char-stage">' +
+    '<span class="spark" style="left:12%;top:16%">★</span><span class="spark" style="right:14%;top:10%;animation-delay:.7s">★</span>' +
+    '<span class="spark" style="left:20%;bottom:24%;animation-delay:1.3s">✿</span><span class="spark" style="right:18%;bottom:30%;animation-delay:.4s">♥</span>' +
+    characterSVG(p, 190) +
+    '<div class="stage-name">' + STAGES[stage].name + "</div>" +
+    '<div class="stars-pill">★ ' + p.stars + " stelle</div>" +
+    (nextStage ? '<p class="muted" style="margin:10px 0 6px">Ancora ' + (nextStage.stars - p.stars) +
+      " stelle e la stellina diventa «" + nextStage.name + "»!</p>" : '<p class="muted" style="margin:10px 0 6px">La stellina è al massimo splendore!</p>') +
+    "</div></div></section>" +
+
+    '<div class="grid2">' +
+    '<section class="card"><h2>Il tuo percorso</h2>' +
+    '<p class="muted" style="margin:6px 0 0">Missioni completate: <strong>' + p.missions + "</strong></p>" +
+    '<div class="path">' + nodes + "</div>" +
+    '<h3 class="mt">Le tue aree</h3>' + areaRows +
+    '<p class="muted" style="font-size:.98rem">Il livello sale e scende da solo, seguendo i tuoi progressi.</p>' +
+    "</section>" +
+    '<section class="card"><h2>Collezione della stellina</h2>' +
+    '<p class="muted" style="margin:6px 0 0">Guadagna stelle per sbloccare nuovi accessori.</p>' +
+    '<div class="collection">' + accs + "</div></section></div>";
+}
+
+/* ---------------- Missione ---------------- */
+function missionAreas(p) {
+  // 8 attività: senso, operazioni e tabelline due volte ciascuna.
+  // Divisioni: 1 attività finché il livello è 1, poi 2 — mai di più,
+  // per non sommergere; l'ottavo posto ruota tra le altre aree.
+  var divCount = p.levels.divisioni >= 2 ? 2 : 1;
+  var areas = ["senso", "operazioni", "tabelline", "senso", "operazioni", "tabelline"];
+  for (var i = 0; i < divCount; i++) areas.push("divisioni");
+  if (areas.length < CONFIG.missionLength)
+    areas.push(["senso", "operazioni", "tabelline"][p.missions % 3]);
+  // Mescola evitando, se possibile, due attività uguali di fila.
+  for (var attempt = 0; attempt < 40; attempt++) {
+    var shuffled = shuffle(areas), ok = true;
+    for (var j = 1; j < shuffled.length; j++)
+      if (shuffled[j] === shuffled[j - 1]) { ok = false; break; }
+    if (ok) return shuffled;
+  }
+  return shuffle(areas);
+}
+function startMission() {
+  var p = activeProfile(); if (!p) return;
+  if (!p.mission || p.mission.index >= CONFIG.missionLength) {
+    var areas = missionAreas(p);
+    p.mission = {
+      areas: areas, index: 0, current: null, attempts: 0,
+      starsEarned: 0, correctFirst: 0, startedAt: new Date().toISOString()
+    };
+  }
+  feedbackState = null; hintShown = false; chosenWrong = [];
+  ensureQuestion(p);
+  p.lastPlayedAt = new Date().toISOString();
+  save();
+  view = "mission"; render();
+}
+function ensureQuestion(p) {
+  if (p.mission && !p.mission.current && p.mission.index < CONFIG.missionLength) {
+    var area = p.mission.areas[p.mission.index];
+    p.mission.current = makeQuestion(area, p.levels[area], addressOf(p), p);
+    p.mission.attempts = 0;
+  }
+}
+function renderMission() {
+  var p = activeProfile();
+  if (!p || !p.mission) { view = "home"; renderHome(); return; }
+  ensureQuestion(p);
+  var q = p.mission.current;
+  if (!q) { finishMission(p); return; }
+  var dots = "";
+  for (var i = 0; i < CONFIG.missionLength; i++) {
+    dots += '<span class="pdot' + (i < p.mission.index ? " done" : i === p.mission.index ? " now" : "") + '"></span>';
+  }
+  var resolved = feedbackState && feedbackState.kind !== "retry" && feedbackState.kind !== "step";
+  var choices = q.choices.map(function (v, idx) {
+    var cls = "choice";
+    if (resolved && v === q.answer) cls += " correct";
+    if (chosenWrong.indexOf(v) !== -1) cls += " wrong";
+    var dis = (resolved || chosenWrong.indexOf(v) !== -1) ? " disabled" : "";
+    return '<button class="' + cls + '" data-act="answer" data-val="' + v + '"' + dis +
+      ' aria-label="Risposta ' + v + '">' + v + "</button>";
+  }).join("");
+
+  app.innerHTML = topbar() +
+    '<div class="mission-head"><div class="progress-dots" aria-label="Attività ' +
+      (p.mission.index + 1) + " di " + CONFIG.missionLength + '">' + dots + "</div>" +
+    '<span class="stars-pill" style="margin:0">★ ' + p.stars + "</span>" +
+    '<button class="chipbtn" data-act="exit-mission">Esci (salva)</button></div>' +
+
+    '<section class="card">' +
+    '<div class="center"><span class="area-tag" style="background:' + AREAS[q.area].color + '">' +
+      AREAS[q.area].name + " · " + (p.mission.index + 1) + "/" + CONFIG.missionLength + "</span></div>" +
+    '<h1 class="q-prompt">' + esc(q.prompt) + "</h1>" +
+    (q.sub ? '<p class="q-sub">' + esc(q.sub) + "</p>" : "") +
+    visualHTML(q.visual) +
+    '<div class="choices" role="group" aria-label="Scegli la risposta">' + choices + "</div>" +
+
+    (feedbackState
+      ? '<div class="feedback show ' + (feedbackState.kind === "retry" ? "retry" : "good") +
+        '" role="status"><div class="fb-title">' + esc(feedbackState.title) + "</div>" +
+        esc(feedbackState.text) + "</div>"
+      : "") +
+
+    (hintShown
+      ? '<div class="hintbox show"><strong>💡 Un aiuto:</strong> ' + esc(q.hint) +
+        (q.helpVisual ? visualHTML(q.helpVisual) : "") + "</div>"
+      : "") +
+
+    '<div class="q-tools">' +
+    '<button class="btn btn-soft" data-act="speak">🔊 Ascolta la consegna</button>' +
+    (resolved ? "" : '<button class="btn btn-soft" data-act="hint">' + (hintShown ? "Nascondi aiuto" : "💡 Aiuto") + "</button>") +
+    (resolved
+      ? '<button class="btn btn-primary" data-act="next">' +
+        (p.mission.index + 1 >= CONFIG.missionLength ? "Vedi il risultato ★" : "Avanti →") + "</button>"
+      : "") +
+    "</div></section>";
+  var nextBtn = app.querySelector('[data-act="next"]');
+  if (nextBtn) nextBtn.focus();
+}
+
+function praiseFor(p) {
+  return pickGender(p,
+    ["Bravissima!", "Esatto, ottimo lavoro!", "Proprio così!", "Che brava!", "Perfetto!"],
+    ["Bravissimo!", "Esatto, ottimo lavoro!", "Proprio così!", "Che bravo!", "Perfetto!"],
+    ["Ottimo lavoro, " + p.name + "!", "Esatto!", "Proprio così!", "Grande, " + p.name + "!", "Perfetto!"]);
+}
+function answerQuestion(val) {
+  var p = activeProfile(); if (!p || !p.mission || !p.mission.current) return;
+  var q = p.mission.current;
+  if (feedbackState && feedbackState.kind !== "retry" && feedbackState.kind !== "step") return;
+  p.mission.attempts++;
+
+  if (val === q.answer) {
+    // Attività in due passaggi (resto): prima il quoziente, poi il resto.
+    // Le stelle e le statistiche si registrano solo alla fine.
+    if (q.steps && q.stepIndex < q.steps.length - 1) {
+      var doneText = q.steps[q.stepIndex].doneText;
+      q.stepIndex++;
+      var step = q.steps[q.stepIndex];
+      q.prompt = step.prompt; q.sub = step.sub;
+      q.choices = step.choices; q.answer = step.answer;
+      p.mission.attempts = 0;
+      chosenWrong = [];
+      feedbackState = { kind: "step", title: "Esatto! ★", text: doneText };
+      chime(true);
+      save();
+      renderMission();
+      return;
+    }
+    var noError = !q.hadError;
+    var firstTry = noError && !hintShown && !q.hintUsed;
+    var earned = firstTry ? 2 : 1;
+    var beforeStars = p.stars;
+    p.stars += earned;
+    p.mission.starsEarned += earned;
+    if (noError) p.mission.correctFirst++;
+    recordResult(p, q, noError);
+    adaptLevel(p, q.area, true, firstTry);
+    feedbackState = {
+      kind: "good",
+      title: pick(praiseFor(p)) + " +" + earned + (earned === 1 ? " stella ★" : " stelle ★"),
+      text: q.explanation
+    };
+    chime(true);
+    checkUnlocks(p, beforeStars);
+  } else {
+    q.hadError = true;
+    chosenWrong.push(val);
+    p.stats.errorsByTag[q.tag] = (p.stats.errorsByTag[q.tag] || 0) + 1;
+    chime(false);
+    if (p.mission.attempts >= 2) {
+      recordResult(p, q, false);
+      adaptLevel(p, q.area, false, false);
+      feedbackState = {
+        kind: "reveal",
+        title: "Guardiamolo insieme 💛",
+        text: q.explanation + (q.steps ? "" : " La risposta giusta è " + q.answer + ".") +
+          " La prossima andrà meglio!"
+      };
+      hintShown = false;
+    } else {
+      feedbackState = {
+        kind: "retry",
+        title: "Quasi! Riprova con calma 🌈",
+        text: "Non è " + val + ". " + q.hint
+      };
+    }
+  }
+  save();
+  renderMission();
+}
+function recordResult(p, q, correctFirst) {
+  if (!p.stats.byArea[q.area]) p.stats.byArea[q.area] = { answered: 0, correctFirst: 0 };
+  p.stats.answered++;
+  p.stats.byArea[q.area].answered++;
+  if (correctFirst) { p.stats.correctFirst++; p.stats.byArea[q.area].correctFirst++; }
+}
+function adaptLevel(p, area, correct, firstTry) {
+  if (correct && firstTry) {
+    p.streaks[area]++;
+    if (p.streaks[area] >= 3 && p.levels[area] < 5) {
+      p.levels[area]++; p.streaks[area] = 0;
+      setTimeout(function () { toast("Livello salito in " + AREAS[area].name + "! 🎉"); }, 350);
+    }
+  } else if (!correct) {
+    p.streaks[area]--;
+    if (p.streaks[area] <= -2 && p.levels[area] > 1) {
+      p.levels[area]--; p.streaks[area] = 0;
+    }
+  } else {
+    p.streaks[area] = Math.max(0, p.streaks[area]);
+  }
+}
+function checkUnlocks(p, beforeStars) {
+  ACCESSORIES.forEach(function (a) {
+    if (beforeStars < a.stars && p.stars >= a.stars)
+      setTimeout(function () { toast("Nuovo accessorio sbloccato: " + a.name + " " + a.icon); }, 500);
+  });
+  if (stageOf(beforeStars) < stageOf(p.stars))
+    setTimeout(function () { toast("La stellina è cresciuta: ora è «" + STAGES[stageOf(p.stars)].name + "»! ★"); }, 900);
+}
+function nextQuestion() {
+  var p = activeProfile(); if (!p || !p.mission) return;
+  p.mission.index++;
+  p.mission.current = null;
+  feedbackState = null; hintShown = false; chosenWrong = [];
+  if (p.mission.index >= CONFIG.missionLength) { finishMission(p); return; }
+  ensureQuestion(p);
+  save();
+  renderMission();
+}
+function finishMission(p) {
+  lastResult = {
+    starsEarned: p.mission ? p.mission.starsEarned : 0,
+    correctFirst: p.mission ? p.mission.correctFirst : 0,
+    total: CONFIG.missionLength
+  };
+  p.missions++;
+  p.mission = null;
+  p.lastPlayedAt = new Date().toISOString();
+  save();
+  view = "result";
+  render();
+  confetti(); chime(true);
+}
+function renderResult() {
+  var p = activeProfile();
+  if (!p) { view = "profiles"; renderProfiles(); return; }
+  var r = lastResult || { starsEarned: 0, correctFirst: 0, total: CONFIG.missionLength };
+  var stage = stageOf(p.stars);
+  var nextStage = STAGES[stage + 1];
+  app.innerHTML = topbar() +
+    '<section class="card center">' +
+    '<h1 style="font-size:clamp(2rem,5.5vw,3rem)">Missione completata! 🎉</h1>' +
+    '<p style="font-size:1.2rem">' +
+      pickGender(p, "Brava, " + esc(p.name) + "! ", "Bravo, " + esc(p.name) + "! ", "Ottimo lavoro, " + esc(p.name) + "! ") +
+      'Hai guadagnato <strong>★ ' + r.starsEarned + " stelle</strong> e risposto bene al primo colpo " +
+      r.correctFirst + " volte su " + r.total + ".</p>" +
+    '<div class="char-stage" style="max-width:380px;margin:18px auto">' +
+    '<span class="spark" style="left:12%;top:14%">★</span><span class="spark" style="right:14%;top:10%;animation-delay:.6s">★</span>' +
+    characterSVG(p, 200) +
+    '<div class="stage-name">' + STAGES[stage].name + "</div>" +
+    '<div class="stars-pill">★ ' + p.stars + " stelle in tutto</div>" +
+    (nextStage ? '<p class="muted" style="margin:10px 0 6px">Ancora ' + (nextStage.stars - p.stars) +
+      " stelle e la stellina diventa «" + nextStage.name + "».</p>" : "") +
+    "</div>" +
+    '<div class="row-flex" style="justify-content:center">' +
+    '<button class="btn btn-primary" data-act="start-mission">Un\'altra missione ★</button>' +
+    '<button class="btn btn-soft" data-act="go-home">Torna alla home</button>' +
+    "</div></section>";
+}
+
+/* ---------------- Area genitore ---------------- */
+function renderParentGate() {
+  var creating = !DB.settings.pinHash;
+  var title = pinMode === "change" ? "Nuovo PIN"
+    : creating ? "Crea un PIN genitore"
+    : pinMode === "confirm" ? "Ripeti il PIN" : "Area genitore";
+  var sub = creating && pinMode !== "confirm"
+    ? "Scegli un PIN di 4 cifre per proteggere l'area genitore su questo dispositivo. È una protezione leggera: chi ha il dispositivo e conosce il PIN può entrare."
+    : pinMode === "confirm" ? "Inserisci di nuovo le stesse 4 cifre."
+    : "Inserisci il PIN di 4 cifre.";
+  var dots = "";
+  for (var i = 0; i < 4; i++) dots += '<i class="' + (i < pinBuffer.length ? "full" : "") + '"></i>';
+  var pad = "";
+  ["1","2","3","4","5","6","7","8","9","C","0","⌫"].forEach(function (k) {
+    pad += '<button data-act="pin-key" data-val="' + k + '" aria-label="Tasto ' + k + '">' + k + "</button>";
+  });
+  app.innerHTML = topbar() +
+    '<section class="card center" style="max-width:560px;margin:0 auto">' +
+    "<h1>" + title + "</h1><p class=\"muted\">" + sub + "</p>" +
+    '<div class="pin-dots">' + dots + "</div>" +
+    '<div class="pin-pad">' + pad + "</div>" +
+    '<div class="mt"><button class="btn btn-soft" data-act="back">← Indietro</button></div>' +
+    "</section>";
+}
+function pinKey(k) {
+  if (k === "C") pinBuffer = "";
+  else if (k === "⌫") pinBuffer = pinBuffer.slice(0, -1);
+  else if (pinBuffer.length < 4) pinBuffer += k;
+  if (pinBuffer.length === 4) {
+    var pin = pinBuffer; pinBuffer = "";
+    if (!DB.settings.pinHash || pinMode === "change") {
+      if (pinMode !== "confirm") { pinFirst = pin; pinMode = "confirm"; renderParentGate(); return; }
+      if (pin !== pinFirst) { pinMode = DB.settings.pinHash ? "change" : "create"; toast("I due PIN non coincidono: riprova."); renderParentGate(); return; }
+      DB.settings.pinHash = pinHash(pin); save();
+      parentUnlocked = true; pinMode = "enter";
+      toast("PIN salvato.");
+      view = "parent"; render(); return;
+    }
+    if (pinHash(pin) === DB.settings.pinHash) {
+      parentUnlocked = true; view = "parent"; render(); return;
+    }
+    toast("PIN non corretto.");
+  }
+  renderParentGate();
+}
+function pct(a, b) { return b ? Math.round(a / b * 100) + "%" : "—"; }
+function renderParent() {
+  if (!parentUnlocked) { view = "parent-gate"; renderParentGate(); return; }
+  var rows = DB.profiles.map(function (p) {
+    var errs = Object.keys(p.stats.errorsByTag)
+      .map(function (t) { return { tag: t, n: p.stats.errorsByTag[t] }; })
+      .sort(function (x, y) { return y.n - x.n; }).slice(0, 4);
+    var errText = errs.length
+      ? errs.map(function (e) { return esc(TAG_LABELS[e.tag] || e.tag) + " (" + e.n + ")"; }).join("<br>")
+      : '<span class="muted">Nessun errore registrato</span>';
+    var areaCells = AREA_KEYS.map(function (k) {
+      var st = p.stats.byArea[k];
+      return '<div class="parent-area"><div><strong>' + AREAS[k].name + "</strong><br>" +
+        '<span class="muted">' + st.answered + " attività · " + pct(st.correctFirst, st.answered) + ' al 1° colpo</span></div>' +
+        '<span class="lvl-ctrl"><button data-act="lvl" data-id="' + p.id + '" data-area="' + k + '" data-d="-1" aria-label="Abbassa livello ' + AREAS[k].name + '">−</button>' +
+        "<strong>Liv. " + p.levels[k] + "</strong>" +
+        '<button data-act="lvl" data-id="' + p.id + '" data-area="' + k + '" data-d="1" aria-label="Alza livello ' + AREAS[k].name + '">+</button></span></div>';
+    }).join("");
+    return '<article class="parent-profile"><h3 style="font-size:1.4rem">' + esc(p.name) + "</h3>" +
+      '<p class="muted" style="margin:4px 0 8px">★ ' + p.stars + " stelle · " + p.missions + " missioni · " +
+      STAGES[stageOf(p.stars)].name + "<br>" + p.stats.answered + " attività, " +
+      pct(p.stats.correctFirst, p.stats.answered) + " corrette al primo colpo" +
+      (p.lastPlayedAt ? "<br>Ultimo gioco: " + new Date(p.lastPlayedAt).toLocaleDateString("it-IT") : "") +
+      "</p>" +
+      '<p style="margin:14px 0 4px"><strong>Come si rivolge il gioco a ' + esc(p.name) + "</strong></p>" +
+      addressOptionsHTML(addressOf(p), "set-address", p.id) +
+      (p.addressAs ? "" : '<p class="muted" style="font-size:.95rem;margin:8px 0 0">Non ancora impostato: per ora il gioco usa solo il nome, con frasi neutre.</p>') +
+      areaCells +
+      '<p style="margin:14px 0 4px"><strong>Errori più frequenti</strong></p><p class="muted" style="margin:0">' + errText + "</p>" +
+      '<div class="row-flex mt">' +
+      '<button class="chipbtn" data-act="reset-profile" data-id="' + p.id + '">Azzera progressi</button>' +
+      '<button class="chipbtn" data-act="delete-profile" data-id="' + p.id + '">Elimina profilo</button>' +
+      "</div></article>";
+  }).join("");
+
+  app.innerHTML = topbar() +
+    '<section class="card"><div class="row-flex" style="justify-content:space-between">' +
+    "<h1>Area genitore</h1>" +
+    '<button class="btn btn-soft" data-act="back">← Torna al gioco</button></div>' +
+    '<p class="muted">Progressi salvati in questo browser. Esporta un backup JSON per conservarli o spostarli su un altro dispositivo; la struttura è già predisposta per un futuro salvataggio cloud gratuito.</p>' +
+    (DB.profiles.length
+      ? '<p class="muted" style="margin-bottom:0">Livelli da 1 a 5 per area: si adattano da soli, ma puoi correggerli con + e −. ' +
+        "Divisioni: si parte dalla ripartizione concreta senza resto (divisori 2–5); raggruppamento, ponte con le tabelline e divisori 6–9 arrivano salendo di livello, " +
+        "il resto e i numeri grandi con scomposizione solo ai livelli 4–5. In ogni missione ci sono 1–2 attività di divisione.</p>" +
+        '<div class="parent-grid">' + rows + "</div>"
+      : '<p class="muted">Nessun profilo ancora creato.</p>') +
+    "</section>" +
+
+    '<div class="grid2">' +
+    '<section class="card"><h2>Backup dei progressi</h2>' +
+    '<p class="muted">Il backup contiene tutti i profili, i livelli e le stelle. Importandolo, i dati attuali vengono sostituiti.</p>' +
+    '<div class="row-flex">' +
+    '<button class="btn btn-primary" data-act="export">⬇ Esporta backup</button>' +
+    '<button class="btn btn-soft" data-act="import">⬆ Importa backup</button>' +
+    '<input type="file" id="import-file" accept="application/json,.json" hidden>' +
+    "</div></section>" +
+
+    '<section class="card"><h2>Impostazioni</h2>' +
+    '<label class="flabel" for="game-name">Nome del gioco</label>' +
+    '<div class="row-flex"><input type="text" id="game-name" aria-label="Nome del gioco" maxlength="40" value="' + esc(gameName()) + '" style="flex:1;min-width:180px">' +
+    '<button class="btn btn-primary" data-act="rename">Salva nome</button></div>' +
+    '<div class="row-flex mt">' +
+    '<button class="btn btn-soft" data-act="change-pin">Cambia PIN</button>' +
+    '<button class="btn btn-soft" data-act="sound">' + (DB.settings.sound ? "🔊 Suoni attivi" : "🔇 Suoni spenti") + "</button>" +
+    "</div>" +
+    '<p class="muted" style="font-size:.95rem">Il PIN è una protezione leggera sul dispositivo, non una vera sicurezza. Il nome del gioco si può cambiare anche nel file, nella configurazione iniziale (CONFIG.gameName).</p>' +
+    "</section></div>";
+}
+
+function addressModal(p) {
+  overlay.innerHTML =
+    '<div class="modal-bg"><div class="modal" style="max-width:640px" role="dialog" aria-modal="true" aria-label="Come mi rivolgo a te">' +
+    "<h2>Come mi rivolgo a te, " + esc(p.name) + "?</h2>" +
+    "<p>Scegli come deve parlarti il gioco. Puoi cambiarlo quando vuoi: i progressi restano gli stessi.</p>" +
+    addressOptionsHTML(addressOf(p), "set-address", p.id) +
+    '<div class="row"><button class="btn btn-soft" data-act="close-overlay">Chiudi</button></div></div></div>';
+  var sel = overlay.querySelector('.address-opt[aria-checked="true"]');
+  if (sel) sel.focus();
+}
+function confirmModal(title, text, confirmLabel, onConfirm) {
+  overlay.innerHTML =
+    '<div class="modal-bg"><div class="modal" role="dialog" aria-modal="true" aria-label="' + esc(title) + '">' +
+    "<h2>" + esc(title) + "</h2><p>" + esc(text) + "</p>" +
+    '<div class="row"><button class="btn btn-danger" id="modal-yes">' + esc(confirmLabel) + "</button>" +
+    '<button class="btn btn-soft" id="modal-no">Annulla</button></div></div></div>';
+  document.getElementById("modal-no").onclick = function () { overlay.innerHTML = ""; };
+  document.getElementById("modal-yes").onclick = function () { overlay.innerHTML = ""; onConfirm(); };
+  document.getElementById("modal-no").focus();
+}
+function exportBackup() {
+  var payload = JSON.stringify({ exportedAt: new Date().toISOString(), data: DB }, null, 2);
+  var blob = new Blob([payload], { type: "application/json" });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = gameName().toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-backup.json";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+  toast("Backup esportato.");
+}
+function importBackup(file) {
+  var reader = new FileReader();
+  reader.onload = function () {
+    try {
+      var parsed = JSON.parse(reader.result);
+      var data = parsed && parsed.data ? parsed.data : parsed;
+      if (!data || data.version !== 1 || !Array.isArray(data.profiles)) throw new Error("formato");
+      confirmModal("Importare il backup?",
+        "I profili e i progressi attuali su questo dispositivo verranno sostituiti da quelli del backup (" +
+        data.profiles.length + " profili).",
+        "Sì, importa", function () {
+          DB = data;
+          DB.settings = Object.assign(defaultData().settings, DB.settings || {});
+          normalizeProfiles(DB);
+          save(); toast("Backup importato.");
+          view = "parent"; render();
+        });
+    } catch (e) { toast("File non valido: non sembra un backup di " + gameName() + "."); }
+  };
+  reader.readAsText(file);
+}
+
+/* ---------------- Eventi ---------------- */
+document.addEventListener("click", function (ev) {
+  var el = ev.target.closest("[data-act]");
+  if (!el) return;
+  var act = el.getAttribute("data-act");
+  var id = el.getAttribute("data-id");
+
+  if (act === "sound") { DB.settings.sound = !DB.settings.sound; save(); render(); }
+  else if (act === "parent") {
+    pinBuffer = ""; pinMode = DB.settings.pinHash ? "enter" : "create";
+    view = parentUnlocked ? "parent" : "parent-gate"; render();
+  }
+  else if (act === "back") {
+    parentUnlocked = false;
+    view = activeProfile() ? "home" : "profiles"; render();
+  }
+  else if (act === "pick-address") {
+    var curName = document.getElementById("np-name");
+    if (curName) newProfileName = curName.value;
+    newProfileAddress = el.getAttribute("data-val");
+    renderProfiles();
+    var selOpt = app.querySelector('[data-act="pick-address"][data-val="' + newProfileAddress + '"]');
+    if (selOpt) selOpt.focus();
+  }
+  else if (act === "address-settings") {
+    var ap = activeProfile();
+    if (ap) addressModal(ap);
+  }
+  else if (act === "close-overlay") { overlay.innerHTML = ""; }
+  else if (act === "set-address") {
+    var sp = DB.profiles.filter(function (x) { return x.id === id; })[0];
+    if (sp) {
+      sp.addressAs = el.getAttribute("data-val");
+      // Se una missione è in corso, rigenera la domanda corrente con la nuova concordanza.
+      if (sp.mission && sp.mission.current) {
+        var curArea = sp.mission.current.area;
+        sp.mission.current = makeQuestion(curArea, sp.levels[curArea], addressOf(sp), sp);
+        sp.mission.attempts = 0;
+        if (activeProfile() === sp) { feedbackState = null; hintShown = false; chosenWrong = []; }
+      }
+      save();
+      overlay.innerHTML = "";
+      render();
+      toast(pickGender(sp,
+        "Fatto! D'ora in poi: «Brava, sei pronta!»",
+        "Fatto! D'ora in poi: «Bravo, sei pronto!»",
+        "Fatto! Userò solo il nome: «Ottimo lavoro, " + sp.name + "!»"));
+    }
+  }
+  else if (act === "pick-color") {
+    var cur = document.getElementById("np-name");
+    if (cur) newProfileName = cur.value;
+    newProfileColor = id; renderProfiles();
+  }
+  else if (act === "create-profile") {
+    var input = document.getElementById("np-name");
+    var name = (input.value || "").trim();
+    if (!name) { toast("Scrivi prima il tuo nome o soprannome."); input.focus(); return; }
+    var p = newProfile(name, newProfileColor, newProfileAddress);
+    DB.profiles.push(p); DB.activeProfileId = p.id; newProfileName = ""; newProfileAddress = "nome"; save();
+    view = "home"; render();
+    toast(pickGender(p, "Benvenuta, " + name + "! ★", "Benvenuto, " + name + "! ★",
+      "Ciao, " + name + "! Si comincia ★"));
+  }
+  else if (act === "select-profile") { DB.activeProfileId = id; save(); view = "home"; render(); }
+  else if (act === "switch-profile") { view = "profiles"; render(); }
+  else if (act === "start-mission") startMission();
+  else if (act === "exit-mission") { save(); view = "home"; render(); toast("Missione salvata: la riprendi da qui."); }
+  else if (act === "answer") answerQuestion(parseInt(el.getAttribute("data-val"), 10));
+  else if (act === "next") nextQuestion();
+  else if (act === "hint") {
+    hintShown = !hintShown;
+    var hp = activeProfile();
+    if (hintShown && hp && hp.mission && hp.mission.current) {
+      hp.mission.current.hintUsed = true; save();
+    }
+    renderMission();
+  }
+  else if (act === "speak") {
+    var pr = activeProfile();
+    if (pr && pr.mission && pr.mission.current) {
+      var q = pr.mission.current;
+      speak(q.prompt + (q.sub ? ". " + q.sub : ""));
+    }
+  }
+  else if (act === "go-home") { view = "home"; render(); }
+  else if (act === "pin-key") pinKey(el.getAttribute("data-val"));
+  else if (act === "change-pin") { pinBuffer = ""; pinMode = "change"; view = "parent-gate"; render(); }
+  else if (act === "rename") {
+    var gn = document.getElementById("game-name").value.trim();
+    if (!gn) { toast("Il nome non può essere vuoto."); return; }
+    DB.settings.gameName = gn; save(); render(); toast("Nome aggiornato: " + gn);
+  }
+  else if (act === "export") exportBackup();
+  else if (act === "import") document.getElementById("import-file").click();
+  else if (act === "lvl") {
+    var prof = DB.profiles.filter(function (x) { return x.id === id; })[0];
+    if (prof) {
+      var area = el.getAttribute("data-area");
+      prof.levels[area] = Math.min(5, Math.max(1, prof.levels[area] + parseInt(el.getAttribute("data-d"), 10)));
+      prof.streaks[area] = 0;
+      save(); renderParent();
+    }
+  }
+  else if (act === "reset-profile") {
+    var rp = DB.profiles.filter(function (x) { return x.id === id; })[0];
+    if (rp) confirmModal("Azzerare i progressi di " + rp.name + "?",
+      "Stelle, livelli, missioni e statistiche di questo profilo verranno azzerati. L'operazione non si può annullare.",
+      "Sì, azzera", function () {
+        var fresh = newProfile(rp.name, rp.color, rp.addressAs);
+        fresh.id = rp.id; fresh.createdAt = rp.createdAt;
+        if (!rp.addressAs) delete fresh.addressAs;
+        DB.profiles[DB.profiles.indexOf(rp)] = fresh;
+        save(); renderParent(); toast("Progressi azzerati.");
+      });
+  }
+  else if (act === "delete-profile") {
+    var dp = DB.profiles.filter(function (x) { return x.id === id; })[0];
+    if (dp) confirmModal("Eliminare il profilo di " + dp.name + "?",
+      "Il profilo e tutti i suoi progressi verranno eliminati da questo dispositivo.",
+      "Sì, elimina", function () {
+        DB.profiles = DB.profiles.filter(function (x) { return x.id !== id; });
+        if (DB.activeProfileId === id) DB.activeProfileId = DB.profiles.length ? DB.profiles[0].id : null;
+        save(); renderParent(); toast("Profilo eliminato.");
+      });
+  }
+});
+document.addEventListener("change", function (ev) {
+  if (ev.target && ev.target.id === "import-file" && ev.target.files.length) {
+    importBackup(ev.target.files[0]);
+    ev.target.value = "";
+  }
+});
+document.addEventListener("keydown", function (ev) {
+  if (ev.target && (ev.target.tagName === "INPUT" || ev.target.tagName === "TEXTAREA")) {
+    if (ev.key === "Enter" && ev.target.id === "np-name") {
+      var btn = document.querySelector('[data-act="create-profile"]');
+      if (btn) btn.click();
+    }
+    return;
+  }
+  if (view === "mission") {
+    var p = activeProfile();
+    if (!p || !p.mission || !p.mission.current) return;
+    if (["1", "2", "3", "4"].indexOf(ev.key) !== -1) {
+      var idx = parseInt(ev.key, 10) - 1;
+      var val = p.mission.current.choices[idx];
+      if (val != null && chosenWrong.indexOf(val) === -1) answerQuestion(val);
+    } else if (ev.key === "Enter" && feedbackState && feedbackState.kind !== "retry" && feedbackState.kind !== "step") {
+      nextQuestion();
+    }
+  } else if (view === "parent-gate" && /^[0-9]$/.test(ev.key)) {
+    pinKey(ev.key);
+  }
+});
+
+/* Avvio: riprende dal profilo attivo, se esiste */
+view = activeProfile() ? "home" : "profiles";
+render();
+</script>
+</body>
+</html>
